@@ -1,4 +1,4 @@
-const roles=['manager','analyst','admin'], allowed={manager:['forecast','limit','review'],analyst:['import','scenario'],admin:['create','role','disable']}
+const roles=['manager','analyst','admin'], allowed={manager:['forecast','limit','review','ack'],analyst:['import','scenario','geo'],admin:['create','role','disable']}
 const check=(condition,message,status=400)=>{if(!condition)throw {message,status}}
 const stamp=()=>new Date().toISOString()
 const round=x=>Math.round(x*100)/100
@@ -49,7 +49,7 @@ function ingest(db,b){
   data.push(power?{id:a,site:c,month:e,kwh:+v}:{date:a,temp:+c,humidity:+e,rain:+v})
  }
  check(data.length<=10000&&rows.length>start+1,'Upload 1–10,000 rows')
- if(count){db[b.type]=data;db[power?'sample':'weatherDemo']=false;db.forecasts=[];db.alerts=[];db.scenarios=[];db.reviewed=[];if(power&&b.replace)db.limits={}}
+ if(count){db[b.type]=data;db[power?'sample':'weatherDemo']=false;db.forecasts=[];db.alerts=[];db.scenarios=[];db.reviewed=[];if(power&&b.replace){db.limits={};db.geo={}}}
  db.imports=[{file:b.file,at:stamp(),accepted:count,rejected:errors.length,errors:errors.slice(0,50)},...db.imports].slice(0,10)
 }
 function climate(db){
@@ -73,30 +73,35 @@ function analyse(db,b){
  for(let row of db.readings)(by[row.id]??=[]).push(row)
  const id=b.id||Object.keys(by)[0],rows=by[id];check(Array.isArray(rows),'Unknown record')
  const holdout=months.slice(Math.max(4,months.length-3))
- const results=rows.filter(r=>holdout.includes(r.month)).map(r=>({...r,pred:predict(rows.filter(x=>x.month<holdout[0]),r.month,weather)})).filter(x=>x.pred!==null)
+ const train=rows.filter(r=>r.month<holdout[0]).sort((a,b)=>a.month.localeCompare(b.month))
+ const previous=train.at(-1)
+ const results=rows.filter(r=>holdout.includes(r.month)).map(r=>({...r,baseline:previous?round(previous.kwh/days(previous.month)*days(r.month)):null,pred:predict(train,r.month,weather)})).filter(x=>x.pred!==null)
  const mae=results.length?round(results.reduce((s,x)=>s+Math.abs(x.kwh-x.pred),0)/results.length):null
  if(b.action==='forecast'||b.action==='scenario'){
   let targets=Object.keys(weather).sort().slice(Object.keys(weather).sort().indexOf(b.month),Object.keys(weather).sort().indexOf(b.month)+Number(b.horizon||1))
   check(Object.hasOwn(weather,b.month)&&[1,2,3].includes(+b.horizon||1)&&targets.length===Number(b.horizon||1),'Select a supported month and horizon')
-  const points=targets.map(month=>{
+  const points=targets.map((month,i)=>{
+   check(new Date(Date.UTC(+b.month.slice(0,4),+b.month.slice(5)-1+i,1)).toISOString().slice(0,7)===month,'Weather gap in forecast period')
    let pred=predict(rows.filter(r=>r.month<b.month),month,weather)
    check(pred!==null,'Need four earlier valid months and complete weather for the target.')
-   return {id,month,pred}
+   return {id,month,pred,at:stamp(),start:b.month}
   })
-  if(b.action==='forecast')db.forecasts=[...points,...db.forecasts.filter(x=>!points.some(y=>y.id===x.id&&y.month===x.month))].slice(0,10000)
+  if(b.action==='forecast'){db.runs=[...points,...(db.runs||[])].slice(0,100);db.forecasts=[...points,...db.forecasts.filter(x=>!points.some(y=>y.id===x.id&&y.month===x.month))].slice(0,10000)}
   else{
-   check(b.name.trim()&&!db.scenarios.some(s=>s.name.toLowerCase()===b.name.trim().toLowerCase()),'Choose a unique scenario name')
+   check(typeof b.name==='string'&&b.name.length<=80&&b.name.trim()&&!db.scenarios.some(s=>s.name.toLowerCase()===b.name.trim().toLowerCase()),'Choose a unique scenario name')
    const factor={Normal:1,Busy:1.1,Crowded:1.25}[b.level],base=points[0].pred
-   check(['Normal','Heatwave','Weekend'].includes(b.mode)&&Number.isFinite(factor)&&+b.delta>=0&&+b.delta<=10,'Temperature increase must be 0–10°C')
-   const value=b.mode==='Heatwave'?predict(rows,b.month,weather,+b.delta):round(base*(b.mode==='Weekend'?factor:1))
-   db.scenarios.unshift({name:b.name.trim(),id,month:b.month,mode:b.mode,delta:+b.delta,level:b.level,base,value,difference:round(value-base)})
+   check(['Normal','Heatwave','Weekend','Savings'].includes(b.mode)&&Number.isFinite(factor)&&+b.delta>=0&&+b.delta<=10,'Temperature increase must be 0–10°C')
+   if(b.mode==='Savings')check(+b.goal>=0&&+b.goal<=40,'Select 0–40%')
+   const value=b.mode==='Savings'?round(base*(1-b.goal/100)):b.mode==='Heatwave'?predict(rows,b.month,weather,+b.delta):round(base*(b.mode==='Weekend'?factor:1))
+   db.scenarios.unshift({goal:b.mode==='Savings'?+b.goal:0,name:b.name.trim(),id,month:b.month,mode:b.mode,delta:+b.delta,level:b.level,base,value,difference:round(value-base)})
   }
  }
  const summary=Object.entries(by).map(([id,rs])=>{
   const selected=rs.filter(x=>(!b.from||x.month>=b.from)&&(!b.to||x.month<=b.to))
   return {id,site:rs[0].site,total:round(selected.reduce((s,x)=>s+x.kwh,0)),mean:round(rs.reduce((s,x)=>s+x.kwh,0)/rs.length),count:selected.length}
  }).sort((x,y)=>y.total-x.total)
- return {weather,months,summary,mae,results}
+ const score=(key,root=false)=>results.length?round((results.reduce((s,r)=>s+Math.abs(r[key]-r.kwh)**(root?2:1),0)/results.length)**(root?.5:1)):null
+ return {weather,months,summary,mae,results,rmse:score('pred',true),baselineMAE:score('baseline')}
 }
 function alerts(db){
  const totals={};db.alerts=[]
@@ -118,8 +123,9 @@ async function api(req,env,path){
  await sql('CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, version INTEGER, data TEXT)').run()
  const row=token&&await sql('SELECT * FROM workspaces WHERE id=?').bind(key+token).first()
  const sid=row?token:crypto.randomUUID(),db=row?JSON.parse(row.data):demo()
+ db.audit??=[];db.geo??={};db.events??=[]
  const email=String(b.email||'').trim().toLowerCase()
- if(a==='login'){
+ if(a==='login'){check(typeof b.password==='string'&&b.password.length<257,'Invalid credentials',401);
   const member=db.users.find(u=>u.email===email)
   const builtin=roles.find(r=>email===r+'@powerwise.test')
   check(builtin?b.password==='Power2025':member&&!member.disabled&&member.hash===await hash(b.password,member.salt),'Invalid credentials or disabled account',401)
@@ -128,7 +134,7 @@ async function api(req,env,path){
  const role=db.session?.role
  if(!['login','logout','read'].includes(a))check(allowed[role]?.includes(a),'Access denied',403)
  if(a==='create'){
-  check(roles.includes(b.role)&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!email.endsWith('@powerwise.test')&&!db.users.some(u=>u.email===email)&&b.password?.length>=8,'Use a unique email outside the demo domain and 8+ password characters')
+  check(typeof b.password==='string'&&b.password.length<=256&&email.length<=200&&roles.includes(b.role)&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!email.endsWith('@powerwise.test')&&!db.users.some(u=>u.email===email)&&b.password?.length>=8,'Use a unique email outside the demo domain and 8+ password characters')
   const salt=crypto.randomUUID()
   db.users.push({email,role:b.role,salt,hash:await hash(b.password,salt),disabled:false})
  }
@@ -138,14 +144,39 @@ async function api(req,env,path){
   if(a==='role')u.role=b.role
   else u.disabled=!u.disabled
  }
- if(a==='import'){check(typeof b.file==='string'&&typeof b.csv==='string','Choose a CSV file');ingest(db,b)}
- if(a==='limit'){
+ if(a==='geo'){
+  check(Array.isArray(b.points)&&b.points.length&&b.points.length<=1000,'Supply coordinates')
+  const ids=new Set(db.readings.map(x=>x.id)),unique=new Set()
+  for(const p of b.points){
+   check(ids.has(p.id)&&!unique.has(p.id)&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180,'Unknown ID, duplicate or invalid coordinates')
+   unique.add(p.id);db.geo[p.id]={lat:p.lat,lon:p.lon}
+  }
+ }
+ if(a==='ack'){
+  const item=db.events.find(x=>x.key===b.key)
+  check(item,'Alert unavailable')
+  item.ack=stamp()
+ }
+ if(a==='import'){check(typeof b.replace==='boolean'&&b.file?.length<=255&&typeof b.file==='string'&&typeof b.csv==='string','Choose a CSV file');ingest(db,b)}
+ if(a==='limit'){check(typeof b.scope==='string','Invalid scope');
   check((b.scope==='ALL'||db.readings.some(r=>r.id===b.scope))&&b.limit!==''&&+b.limit>0&&Number.isFinite(+b.limit),'Enter a positive limit')
   db.limits[b.scope]=+b.limit
  }
  if(a==='review'&&!db.reviewed.includes(b.id))db.reviewed.push(b.id)
  if(b.id)check(typeof b.id==='string','Invalid record');const stats=role&&role!=='admin'?analyse(db,a==='import'||a==='login'?{}:b):{}
  alerts(db)
+ if(a!=='read'){
+  const active=new Set()
+  for(const item of db.alerts){
+   const key=[item.id,item.month,item.pred,item.limit].join(':')
+   active.add(key)
+   if(!db.events.some(x=>x.key===key&&!x.closed))db.events.unshift({...item,key,at:stamp()})
+  }
+  for(const event of db.events)if(!event.closed&&!active.has(event.key))event.closed=stamp()
+  db.events=db.events.slice(0,500)
+  db.audit.unshift({at:stamp(),action:a,role:role||'session',target:['role','create','disable'].includes(a)?email:b.scope||b.id||''})
+  db.audit=db.audit.slice(0,150)
+ }
  if(!row||a!=='read'){
   const data=JSON.stringify(db)
   check(new TextEncoder().encode(data).length<1800000,'Workspace full')
@@ -155,8 +186,8 @@ async function api(req,env,path){
   }else await sql('INSERT INTO workspaces VALUES (?,1,?)').bind(key+sid,data).run()
  }
  const saved=await sql('SELECT version,json_extract(data,\'$.limits\') AS limits,json_array_length(data,\'$.users\') AS accounts,json_array_length(data,\'$.readings\') AS readings,json_array_length(data,\'$.forecasts\') AS forecasts FROM workspaces WHERE id=?').bind(key+sid).first()
- const {users,session,weather,...rest}=db
- const out=role==='admin'?{users:users.map(({email,role,disabled})=>({email,role,disabled}))}:role?{...rest,...stats}:{}
+ const {users,session,weather,audit,...rest}=db
+ const out=role==='admin'?{audit,imports:db.imports.map(({file,at,accepted,rejected})=>({file,at,accepted,rejected})),users:users.map(({email,role,disabled})=>({email,role,disabled}))}:role?{...rest,...stats}:{}
  return Response.json({...out,role,saved:role?saved:null},{headers:{'cache-control':'no-store','set-cookie':key+'='+sid+'; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800'+(req.url.startsWith('https:')?'; Secure':'')}})
 }
 export default {async fetch(req,env){

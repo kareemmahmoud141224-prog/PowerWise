@@ -28,3 +28,37 @@ Forecasting fits average daily consumption against mean temperature using at lea
 2. As Manager open Dashboard, forecast October to December 2025, check Trends, save a 100 kWh threshold, expand an alert, review Recommendations and download Reports.
 3. As Admin open Database, note accounts, create a test account under Users and reopen Database. Change the role and disable the account. Verify that login fails.
 4. Show server.js for imports, prediction, role checks and SQL writes. Show local.mjs for SQLite. For an independent database view run node db.mjs while the app is running.
+
+## Accounts
+
+The public sandbox offers manager@powerwise.test, analyst@powerwise.test and admin@powerwise.test. Each uses the demo password Power2025. The buttons on the login screen select these roles. These accounts are for evaluation only. Do not reuse a real password. Added accounts are scoped to one browser workspace.
+
+## Explore
+
+![Manager overview](pwDashboard.jpg)
+
+Use Filters to compare a selection of sites over a month range. Click a heatmap cell to select a record and inspect its weather. Select City and use Play, Rotate, Top view and Day. The model uses projected 3D geometry with simulated positions. The Map view uses only supplied coordinates. An analyst can add CSV columns id,lat,lon. Check the coordinates before importing.
+
+![Illustrative district](pwAfter.jpg)
+
+Ctrl+K searches pages and records. Ask PowerWise uses deterministic calculations. Its answers cover all workspace records. Use Print / PDF to save reports through the browser. The monthly report covers the selected record. Other reports cover all sites in the chosen period.
+
+## Implementation
+
+- index.html and theme.css render the responsive single-page interface. locale.js provides an Arabic interface and direction controls.
+- workspace.js controls filtering, search, report tables and alert history. atlas.js projects the city and plots user coordinates.
+- files.js reads CSV and simple XLSX tables using browser APIs and creates Excel files. For a wide sheet, choose the year before upload. The supported wide layout has the site in column C and January through December in D to O. Other layouts can be mapped using a simple table on the first sheet. Use CSV for keyed updates.
+- server.js contains the request handler, role checks, import validation, model, activity log and SQL operations. local.mjs adapts the Worker database calls to Node SQLite.
+- Browser requests use POST /api. The prototype uses POST /prototype/api. Optimistic version checks protect concurrent writes. Each database row stores one workspace and its bounded activity history.
+
+## Hosting
+
+Run node compile.mjs to generate worker/index.js. Deploy that ES module to a Workers-compatible runtime with a D1 database binding named DB. The table is initialized on the first API request. Serve the app and API on the same HTTPS origin. The module contains both the app and prototype. Local development uses npm start. Static hosting alone cannot serve the API.
+
+## Test and limits
+
+Run npm test with Node 24 from the repository root. The command builds the worker, runs the SQLite integration suite and launches the feature tests. No sample files are required. For optional local testing with 55 records and daily weather, use node api.mjs PATH_TO_PRIVATE_FOLDER containing electricity.csv and weather.csv. Never commit that folder.
+
+Historical weather requests go directly to Open-Meteo after you provide dates and coordinates. Availability depends on the network. Data source [Open-Meteo](https://open-meteo.com/). Import a weather CSV when offline.
+
+This course demo does not provide organization-wide identity, production tenant isolation or a verified municipal map. Browser-local workspaces with public demo roles must not be used for sensitive data. Arabic localization covers the primary views. Some technical labels and messages remain in English.

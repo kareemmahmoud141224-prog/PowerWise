@@ -14,7 +14,7 @@ main{max-width:1510px;width:100%;padding:30px 3.2%}header{background:#082e36;pad
 [hidden]{display:none!important}.row{margin-top:10px} .role{line-height:1.45} .access article input{min-width:0}.access article form{grid-template-columns:minmax(0,1fr)}.access article form button{width:100%}.stat small{display:block;max-width:70%}.hint{max-width:90vw}.access article h1{line-height:1.2} .spot h2{overflow-wrap:anywhere} .board>*{min-width:0} @media(max-width:650px){.stat small{max-width:100%}}
 @media(max-width:650px){.heat .label{text-align:left;font-size:12px}.heat button{height:34px}.stat .amount{font-size:20px}.stat:first-child .amount{font-size:25px}.access aside>svg{bottom:0}.spot .spark{max-height:112px}.switch{max-width:100%}.tilehead{gap:4px}.rank{font-size:13px}.bar .caption{font-size:10px}}
 input[type=range]{accent-color:#067e6c;cursor:pointer}form[data-a=scenario] label:has(input[type=range]){min-width:180px}form[data-a=scenario] input[type=range]{padding:0}section .flex select{max-width:100%}
-</style><header><strong>PowerWise</strong><span id="tag"></span><span class="right" id="account"></span></header><nav></nav><div id="msg" role="status"></div><main>Loading…</main>
+/*EXTRA*/</style><header><strong>PowerWise</strong><span id="tag"></span><span class="right" id="account"></span></header><nav></nav><div id="msg" role="status"></div><main><div class="loading" aria-label="Loading">PowerWise</div></main>
 <script>
 const $=s=>document.querySelector(s),proto=location.pathname.startsWith('/prototype'),pages={manager:['Dashboard','Forecast','Trends','Alerts','Recommendations','Reports','Database'],analyst:['Imports','Explorer','Weather','Accuracy','Scenarios','Database'],admin:['Users','Database']}
 let d,id='',from='',to='',page=''
@@ -33,21 +33,26 @@ function chart(rows){
 async function run(action='read',data={}){
  $('#msg').textContent=''
  try{
- const r=await fetch((proto?'/prototype':'')+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,from,to,...data,action})})
+ document.body.classList.add("busy");const r=await fetch((proto?'/prototype':'')+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,from,to,...data,action})})
  const v=await r.json()
- if(!r.ok)throw Error(v.error)
+ if(!r.ok){if(r.status===403&&d?.role){d={};render()}throw Error(v.error)}
  d=v
  if(['logout','login','import'].includes(action)){id=from=to=focusMonth=chosenYear=compareId='';mode='Heatmap'}
+ if(action==='scenario')focusMonth='';
+ if(action==='import'){chosen=[];first=last='';localStorage.removeItem(keyPrefix+'filters')}
  if(action==='logout')history.replaceState(null,'',location.pathname)
  render()
  if(!['login','logout','read'].includes(action))$('#msg').textContent=action==='import'?d.imports[0].accepted+' accepted · '+d.imports[0].rejected+' rejected':'Saved to database'
- }catch(e){$('#msg').textContent=e.message}
+ }catch(e){$('#msg').textContent=e.message}finally{document.body.classList.remove('busy');translateUI($('#msg'))}
 }
 document.onsubmit=async e=>{
  e.preventDefault()
  const f=e.target,b=Object.fromEntries(new FormData(f)),a=f.dataset.a
- if(a==='filter'){if(b.from>b.to){$('#msg').textContent='Check date range';return}id=b.id;from=b.from;to=b.to;return run()}
- if(a==='import'){b.csv=await b.file.text();b.file=b.file.name;b.replace=b.replace==='yes'}
+ if(a==='filter'){if(b.from>b.to){$('#msg').textContent='Check date range';return}id=b.id;from=b.from;to=b.to;focusMonth='';return run()}
+ if(a==='import'||a==='geo'){
+  try{const mappedData=mapped(f,b);if(a==='import'&&!await approveChange(ar?'تأكيد الاستيراد وإعادة ضبط التوقعات والسيناريوهات؟':'Import valid rows and reset forecasts, scenarios and reviews?'))return;return run(a,mappedData)}catch(err){$('#msg').textContent=err.message;return}
+ }
+ if(a==='disable'&&!await approveChange(ar?'تغيير حالة الحساب؟':'Change account status?')){f.dataset.a='role';return}
  if(a==='disable')delete b.password
  run(a,b)
 }
@@ -114,16 +119,18 @@ function tip(btn){
 function stop(){clearInterval(playing);playing=0}
 function togglePlay(){
  if(playing)stop()
- else playing=setInterval(()=>{const a=d.months.filter(m=>m.startsWith(chosenYear));focusMonth=a[(a.indexOf(focusMonth)+1)%a.length];overview()},1600)
+ else playing=setInterval(()=>{const a=visibleMonths;focusMonth=a[(a.indexOf(focusMonth)+1)%a.length];overview()},1600)
  overview()
 }
-function changeYear(y){stop();chosenYear=y;focusMonth='';overview()}
-function goTo(p){from=chosenYear+'-01';to=chosenYear+'-12';const ms=d.months.filter(m=>m.startsWith(chosenYear));from=ms[0];to=ms.at(-1);scrollTo(0,0);history.pushState(null,'','#'+p);run()}
+function changeYear(y){stop();first=last='';chosen=[];chosenYear=y;focusMonth='';overview()}
+function goTo(p){from=chosenYear+'-01';to=chosenYear+'-12';const ms=d.months.filter(m=>m.startsWith(chosenYear));from=first||ms[0];to=last||ms.at(-1);scrollTo(0,0);history.pushState(null,'','#'+p);run()}
 
-function overview(){
+function overview(){paint();chartButtons();translateUI($('main'))}
+function paint(){
  const years=[...new Set(d.months.map(m=>m.slice(0,4)))]
  if(!years.includes(chosenYear))chosenYear=years.at(-1)
- const months=d.months.filter(m=>m.startsWith(chosenYear)),data=d.readings.filter(x=>x.month.startsWith(chosenYear))
+ const months=d.months.filter(m=>m.startsWith(chosenYear)&&(!first||m>=first)&&(!last||m<=last)),data=d.readings.filter(x=>months.includes(x.month)&&(!chosen.length||chosen.includes(x.id)))
+ if(!data.length){chosen=[];first=last='';return paint()}
  const matrix=new Map(data.map(x=>[x.id+x.month,x.kwh])),lookup=(i,m)=>matrix.get(i+m)
  const sites=d.summary.map(x=>{const vals=months.map(m=>lookup(x.id,m)),valid=vals.filter(n=>n!=null)
  return {...x,vals,hi:Math.max(...valid),lo:Math.min(...valid),total:valid.reduce((s,n)=>s+n,0),n:valid.length}}).filter(x=>x.n).sort((a,b)=>b.total-a.total)
@@ -134,19 +141,20 @@ function overview(){
  const weather=d.weather[focusMonth],temp=weather?.temp,forecast=d.forecasts.find(x=>x.id===id&&x.month===focusMonth)?.pred
  const tile=(i,title,value,u,sub,vals,color)=>`<section class="stat"><div class="tilehead">${icon(i)}${title}</div><div class="amount">${value} <span>${u}</span></div><small>${sub}</small>${spark(vals,color)}</section>`
  const focus=`<section class="spot"><div class="flex spread"><span class="caption">Selected reading</span><span class="pill">${monthLabel(focusMonth)}</span></div><h2>${esc(selected.site)}</h2><small>${id}</small><div class="amount">${num(val)} <span>kWh</span></div><div class="${delta>0?'warm':'ocean'}">${delta==null?'No comparison':(delta>0?'+':'')+num(delta)+'% vs. site average'}</div>${selected.n===months.length?spark(selected.vals,'#068574',idx):'<p>Incomplete time series</p>'}<div class="kv">Site average <b>${unit(mean)} kWh</b></div><div class="kv">Mean temperature <b>${num(temp)} °C</b></div><div class="kv">Saved forecast <b>${forecast==null?'—':num(forecast)+' kWh'}</b></div><a href="#${d.role==='manager'?'Forecast':'Scenarios'}" onclick="event.preventDefault();goTo('${d.role==='manager'?'Forecast':'Scenarios'}')">${d.role==='manager'?'Forecast this site':'Simulate a scenario'}</a></section>`
- const heat=()=>`<div class="flex spread"><h2 style="margin:0">Consumption heatmap</h2><div class="switch"><button class="${relative?'':'active'}" onclick="relative=false;overview()">All sites</button><button class="${relative?'active':''}" onclick="relative=true;overview()">Per site</button></div></div><p class="muted">Select a cell to inspect its monthly reading.</p><div class="scroll"><div class="heat" style="grid-template-columns: minmax(106px,1.1fr) repeat(${months.length},minmax(18px,0.36fr))"><div></div>${months.map(m=>`<div class="mo">${monthLabel(m).slice(0,3)}</div>`).join('')}${sites.map(x=>`<button class="label ${x.id===id?'chosen':''}" title="${esc(x.site)} · ${x.id}" onclick="pick('${x.id}','${focusMonth}')">${esc(x.site)}${d.sample?'':' · '+x.id}</button>`+x.vals.map((v,j)=>{
+ const ordered=[...sites].sort((a,b)=>sortBy==='name'?a.site.localeCompare(b.site):sortBy==='peak'?b.hi-a.hi:b.total-a.total)
+ const heat=()=>`<div class="flex spread"><h2 style="margin:0">Consumption heatmap</h2><div class="switch"><button class="${relative?'':'active'}" onclick="relative=false;overview()">All sites</button><button class="${relative?'active':''}" onclick="relative=true;overview()">Per site</button></div></div><p class="muted">Select a cell to inspect its monthly reading.</p><div class="scroll"><div class="heat" style="min-width:${zoom?980:520}px;grid-template-columns: minmax(106px,1.1fr) repeat(${months.length},minmax(18px,0.36fr))"><div></div>${months.map(m=>`<div class="mo">${monthLabel(m).slice(0,3)}</div>`).join('')}${ordered.map(x=>`<button class="label ${x.id===id?'chosen':''}" title="${esc(x.site)} · ${x.id}" onclick="pick('${x.id}','${focusMonth}')">${esc(x.site)}${d.sample?'':' · '+x.id}</button>`+x.vals.map((v,j)=>{
  if(v==null)return '<span class="mo">—</span>'
  const t=relative?(v-x.lo)/(x.hi-x.lo||1):(v-low)/(peak-low||1)
  return `<button class="square ${x.id===id&&j===idx?'pick':''}" style="--col:${tones[Math.round(t*7)]}" aria-label="${esc(x.site)} · ${x.id} · ${monthLabel(months[j])} · ${num(v)} kWh" onmouseenter="tip(this)" onfocus="tip(this)" onmouseleave="$('.hint').hidden=true" onblur="$('.hint').hidden=true" onclick="pick('${x.id}','${months[j]}')"></button>`
  }).join('')).join('')}</div></div><div class="flex spread"><div class="legend">${relative?'Min':unit(low)} ${tones.map(c=>`<i style="background:${c}"></i>`).join('')} ${relative?'Max':unit(peak)+' kWh'}</div><small>${relative?'Each row uses its own range':'One scale for all sites'}</small></div><div class="hint" hidden></div>`
  const city=()=>{
  const group=Math.floor(sites.findIndex(x=>x.id===id)/8)*8,items=sites.slice(group,group+8).map(x=>({...x,kwh:lookup(x.id,focusMonth)}))
- return `<div class="flex spread"><h2 style="margin:0">Energy district</h2><span class="pill">${monthLabel(focusMonth)}</span></div><p>Illustrative layout · Tower height represents monthly kWh. Select a tower to see details.</p><div class="maparea">${district(items,peak)}</div><div class="flex"><button onclick="togglePlay()">${playing?'Pause':'Play'}</button><input class="slider" aria-label="Month" type="range" min="0" max="${months.length-1}" value="${idx}" onchange="stop();focusMonth=d.months.filter(m=>m.startsWith(chosenYear))[this.value];overview()"><b>${monthLabel(focusMonth)}</b></div><div class="row">${items.map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k+1} · ${esc(x.site)} (${num(x.kwh)})</button>`).join('')}</div>${sites.length>8?`<div class="flex">${sites.filter((x,k)=>k%8===0).map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k*8+1}–${Math.min(k*8+8,sites.length)}</button>`).join('')}</div>`:''}`}
+ return `<div class="flex spread"><h2 style="margin:0">Energy district</h2><span class="pill">${monthLabel(focusMonth)}</span></div><p>Illustrative layout · Tower height represents monthly kWh. Select a tower to see details.</p><div class="maparea">${model(items,peak)}</div>${tools3d()}<div class="flex"><button onclick="togglePlay()">${playing?'Pause':'Play'}</button><input class="slider" aria-label="Month" type="range" min="0" max="${months.length-1}" value="${idx}" onchange="stop();focusMonth=visibleMonths[this.value];overview()"><b>${monthLabel(focusMonth)}</b></div><div class="row">${items.map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k+1} · ${esc(x.site)} (${num(x.kwh)})</button>`).join('')}</div>${sites.length>8?`<div class="flex">${sites.filter((x,k)=>k%8===0).map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k*8+1}–${Math.min(k*8+8,sites.length)}</button>`).join('')}</div>`:''}`}
  const second=sites.find(x=>x.id===compareId&&x.id!==id)||sites.find(x=>x.id!==id)
  const compare=second?`<div class="flex spread"><h2 style="margin:0">Site comparison</h2><select aria-label="Compare with" onchange="compareId=this.value;overview()">${sites.filter(x=>x.id!==id).map(x=>`<option value="${x.id}" ${x===second?'selected':''}>${esc(x.site)} · ${x.id}</option>`).join('')}</select></div><p><b>● ${esc(selected.site)}</b> &nbsp; <span style="color:#897206">● ${esc(second.site)}</span> &nbsp; · kWh</p>${chart(months.map((month,j)=>({month,kwh:selected.vals[j],pred:second.vals[j]})))}<small>${selected.n===second.n&&second.n===months.length?'Difference in totals · '+unit(Math.abs(selected.total-second.total))+' kWh':'Missing months are left blank.'}</small>`:'<p>Import a second site to compare consumption.</p>'
- $('main').innerHTML=`<div class="flex spread bar"><div><div class="caption">${proto?'Interactive prototype':'New Alamein'} &nbsp; / &nbsp; ${d.sample?'Demo electricity':'Imported electricity'} · ${d.weatherDemo?'Demo weather':'Imported weather'}</div><h1>Energy overview</h1></div><div class="flex"><div class="switch">${['Heatmap','City'].map(v=>`<button class="${v===mode?'active':''}" onclick="stop();mode='${v}';overview()">${icon(v==='City'?'City':'Dashboard')}${v}</button>`).join('')}</div><select aria-label="Year" onchange="changeYear(this.value)">${years.map(y=>`<option ${y===chosenYear?'selected':''}>${y}</option>`).join('')}</select></div></div>
+ $('main').innerHTML=`<div class="flex spread bar"><div><div class="caption">${proto?'Interactive prototype':'New Alamein'} &nbsp; / &nbsp; ${d.sample?'Demo electricity':'Imported electricity'} · ${d.weatherDemo?'Demo weather':'Imported weather'}</div><h1>Energy overview</h1></div><div class="flex"><div class="switch">${['Heatmap','City','Map'].map(v=>`<button class="${v===mode?'active':''}" onclick="stop();mode='${v}';overview()">${icon(v==='City'?'City':v==='Map'?'Accuracy':'Dashboard')}${v}</button>`).join('')}</div><select aria-label="Year" onchange="changeYear(this.value)">${years.map(y=>`<option ${y===chosenYear?'selected':''}>${y}</option>`).join('')}</select></div></div>
  <div class="numbers">${tile('bolt','Total consumption',unit(total),'kWh',sites.length+' records · '+months.length+' months',monthTotals,'#c6f777')}${tile('Forecast','Peak month',monthLabel(months[peakIndex]),'',unit(monthTotals[peakIndex])+' kWh',monthTotals,'#139d87')}${tile('City','Highest use',unit(sites[0].total),'kWh',esc(sites[0].site),sites[0].vals.map(x=>x||0),'#d49a41')}</div>
- <div class="board"><section>${mode==='City'?city():heat()}</section>${focus}</div><div class="board"><section>${compare}</section><section><h2>Top 5 sites</h2><small>Total consumption · kWh</small>${sites.slice(0,5).map((x,j)=>`<button class="rank" onclick="pick('${x.id}','${focusMonth}');document.querySelector('.board').scrollIntoView({block:'start'})"><small>0${j+1}</small><span>${esc(x.site)}<div class="track"><div style="width:${x.total/(sites[0].total||1)*100}%"></div></div></span>${unit(x.total)}</button>`).join('')}</section></div>`
+ ${overviewTools(sites,months,total,monthTotals)}<div class="board"><section>${mode==='City'?city():mode==='Map'?geoView(sites,lookup,peak,idx,months):heat()}</section>${focus}</div><div class="board"><section>${compare}</section><section><h2>Top 5 sites</h2><small>Total consumption · kWh</small>${sites.slice(0,5).map((x,j)=>`<button class="rank" onclick="pick('${x.id}','${focusMonth}');document.querySelector('.board').scrollIntoView({block:'start'})"><small>0${j+1}</small><span>${esc(x.site)}<div class="track"><div style="width:${x.total/(sites[0].total||1)*100}%"></div></div></span>${unit(x.total)}</button>`).join('')}</section></div>`
 }
 function scenarioPreview(){
  const f=$('form[data-a="scenario"]'),b=Object.fromEntries(new FormData(f)),m=b.month
@@ -154,12 +162,18 @@ function scenarioPreview(){
  const history=d.readings.filter(x=>x.id===id&&x.month<m&&d.weather[x.month]?.n===days(x.month))
  f.querySelector('[name=delta]').parentNode.hidden=b.mode!=='Heatwave'
  f.querySelector('[name=level]').parentNode.hidden=b.mode!=='Weekend'
+ f.elements.goal.parentNode.hidden=b.mode!=='Savings'
  const out=$('.forecastPreview')
  if(history.length<4||d.weather[m]?.n!==days(m)){out.textContent='Choose a month with complete weather and four earlier months.';return}
  const avg=fn=>history.reduce((s,x)=>s+fn(x),0)/history.length,x=r=>d.weather[r.month].temp,y=r=>r.kwh/days(r.month),mx=avg(x),my=avg(y),slope=avg(r=>(x(r)-mx)*(y(r)-my))/(avg(r=>(x(r)-mx)**2)||1)
  const calc=t=>Math.round(Math.max(0,my+slope*(d.weather[m].temp+t-mx))*days(m)*100)/100
- const base=calc(0),val=b.mode==='Heatwave'?calc(+b.delta):b.mode==='Weekend'?Math.round(base*({Normal:1,Busy:1.1,Crowded:1.25}[b.level])*100)/100:base
- out.innerHTML=`<div class="flex spread"><div><small>Estimated change · ${monthLabel(m)}</small><div class="scenarioValue ${val>base?'warm':'ocean'}">${val>base?'+':''}${num(val-base)} kWh</div></div><span class="pill">${b.mode==='Heatwave'?'+'+b.delta+' °C':b.mode==='Weekend'?b.level+' weekend':'Normal conditions'}</span></div>`+[base,val].map((v,i)=>`<p>${i?'Scenario':'Baseline'} · ${num(v)} kWh</p><div class="track"><div style="background:${i?'#dca450':'#0c8978'};width:${v/Math.max(base,val,1)*100}%"></div></div>`).join('')
+ const base=calc(0),val=b.mode==='Savings'?Math.round(base*(1-b.goal/100)*100)/100:b.mode==='Heatwave'?calc(+b.delta):b.mode==='Weekend'?Math.round(base*({Normal:1,Busy:1.1,Crowded:1.25}[b.level])*100)/100:base
+ out.innerHTML=`<div class="flex spread"><div><small>Estimated change · ${monthLabel(m)}</small><div class="scenarioValue ${val>base?'warm':'ocean'}">${val>base?'+':''}${num(val-base)} kWh</div></div><span class="pill">${b.mode==='Savings'?b.goal+'%':b.mode==='Heatwave'?'+'+b.delta+' °C':b.mode==='Weekend'?b.level+' weekend':'Normal conditions'}</span></div>`+[base,val].map((v,i)=>`<p>${i?'Scenario':'Baseline'} · ${num(v)} kWh</p><div class="track"><div style="background:${i?'#dca450':'#0c8978'};width:${v/Math.max(base,val,1)*100}%"></div></div>`).join('')
+ const towers=[{id:'BASE',site:'Baseline',kwh:base},{id,site:'Scenario',kwh:val}]
+ const drawing=model(towers,Math.max(base*1.35,val,1)).replaceAll('class="building"','pointer-events="none"').replace(/role="button" tabindex="0"[^>]*>/g,'>')
+ out.innerHTML='<div class="sim"><div>'+out.innerHTML+'</div><div><div class="maparea">'+drawing+'</div><small>1 · Baseline &nbsp; 2 · Scenario</small></div></div>'
+ translateUI(out)
+
 }
 
 function savingPlan(){
@@ -168,7 +182,8 @@ function savingPlan(){
  const saved=base*Number(slider.value)/100
  out.innerHTML=`<div class="flex spread"><div><small>Potential reduction</small><div class="scenarioValue ocean">${num(saved)} kWh</div></div><span class="pill">${slider.value}% target</span></div><div class="track" style="height:14px;background:#c7ec8c"><div style="width:${100-slider.value}%"></div></div><div class="flex spread"><p>After savings · ${num(base-saved)} kWh</p><small>Original · ${num(base)} kWh</small></div>`
 }
-function render(){
+function render(){draw();enrich()}
+function draw(){
  stop()
  document.body.className=d.role?'shell':'guest'
  $('header strong').innerHTML=logo
@@ -188,7 +203,7 @@ function render(){
  const role=select('Role','role',['manager','analyst','admin'])
  if(page==='Users'){
  m.innerHTML+=grid(...['manager','analyst','admin'].map(r=>metric(r[0].toUpperCase()+r.slice(1)+' · active custom users',d.users.filter(u=>u.role===r&&!u.disabled).length)))
- m.innerHTML+=box('Create account',form('create',field('Email','email','email')+field('Password','password','password','minlength="8"')+role,'Create'))+box('Workspace accounts',d.users.map(u=>'<p>'+esc(u.email)+' · '+(u.disabled?'Disabled':'Active')+'</p>'+form('role','<input type="hidden" name="email" value="'+esc(u.email)+'">'+select('Role','role',['manager','analyst','admin'],u.role)+'<button type="button" onclick="this.form.dataset.a=\'disable\';this.form.requestSubmit()">'+(u.disabled?'Enable':'Disable')+'</button>','Save role')).join('')||'No custom accounts yet.');return}
+ m.innerHTML+=box('Create account',form('create',field('Email','email','email')+field('Password','password','password','minlength="8"')+role,'Create'))+box('Workspace accounts',d.users.map(u=>'<p>'+esc(u.email)+' · '+(u.disabled?'Disabled':'Active')+'</p>'+form('role','<input type="hidden" name="email" value="'+esc(u.email)+'">'+select('Role','role',['manager','analyst','admin'],u.role)+'<button type="button" onclick="this.form.dataset.a=\'disable\';this.form.requestSubmit()">'+(u.disabled?'Enable':'Disable')+'</button>','Save role')).join('')||'No custom accounts yet.')+auditPanel();return}
  const ids=d.summary.map(x=>x.id).sort(),months=d.months,targets=Object.keys(d.weather).sort()
  id=ids.includes(id)?id:ids[0];from=from||months[0];to=to||months.at(-1)
  const site=d.summary.find(x=>x.id===id),rows=d.readings.filter(r=>r.id===id&&r.month>=from&&r.month<=to).sort((a,b)=>a.month.localeCompare(b.month)).map(r=>({...r,pred:d.forecasts.find(f=>f.id===id&&f.month===r.month)?.pred}))
@@ -205,22 +220,28 @@ function render(){
  body=box('Monthly report','<button onclick="download()">Download CSV</button>'+table(report[0].join('|'),report.slice(1)))}
  if(page==='Imports'||page==='Weather'){
  const power=page==='Imports'
- body=box(power?'Electricity CSV · id,site,month,kwh':'Weather CSV · Open-Meteo or date,temp,humidity,rain',form('import','<input type="hidden" name="type" value="'+(power?'readings':'weather')+'">'+field('CSV file','file','file','accept=".csv"')+select('Replace current data?','replace',['no','yes'])+(power?field('Confirm kWh','confirm','checkbox'):''),'Import')+'<p>Importing valid rows clears previous forecasts, reviews and scenarios. Replacing electricity also resets limits.</p>')+box('Import history',d.imports.map(x=>'<details><summary>'+esc(x.file)+' · '+x.accepted+' accepted · '+x.rejected+' rejected · '+esc(x.at)+'</summary>'+x.errors.map(esc).join('<br>')+'</details>').join('')||'No uploads yet')+(power?box('Electricity records',table('ID|Site|Months|Total kWh',d.summary.map(x=>[x.id,x.site,x.count,num(x.total)]))):box('Monthly weather',table('Month|Days|Mean °C|Humidity %|Rain mm',targets.map(k=>[k,d.weather[k].n,d.weather[k].temp,d.weather[k].humidity,d.weather[k].rain]))))
+ body=box(power?'Electricity · id,site,month,kwh':'Weather · Open-Meteo or date,temp,humidity,rain',form('import','<input type="hidden" name="type" value="'+(power?'readings':'weather')+'">'+field('Drop CSV / XLSX','file','file','accept=".csv"')+select('Replace current data?','replace',['no','yes'])+(power?field('Confirm kWh','confirm','checkbox'):''),'Import')+'<p>Importing valid rows clears previous forecasts, reviews and scenarios. Replacing electricity also resets limits.</p>')+box('Import history',d.imports.map(x=>'<details><summary>'+esc(x.file)+' · '+x.accepted+' accepted · '+x.rejected+' rejected · '+esc(x.at)+'</summary>'+x.errors.map(esc).join('<br>')+'</details>').join('')||'No uploads yet')+(power?box('Electricity records',table('ID|Site|Months|Total kWh',d.summary.map(x=>[x.id,x.site,x.count,num(x.total)]))):box('Monthly weather',table('Month|Days|Mean °C|Humidity %|Rain mm',targets.map(k=>[k,d.weather[k].n,d.weather[k].temp,d.weather[k].humidity,d.weather[k].rain]))))
  }
  if(page==='Accuracy')body=box('Mean absolute error · '+num(d.mae)+' kWh','<p>Up to three later months held out. The model fits earlier daily demand against temperature and uses observed test weather. Lower error is better.</p>'+table('Month|Actual kWh|Predicted kWh|Absolute error',d.results.map(r=>[r.month,num(r.kwh),num(r.pred),num(Math.abs(r.kwh-r.pred))])))
- if(page==='Scenarios')body=box('Compare with normal demand',form('scenario',field('Scenario name','name')+target+select('Scenario','mode',['Normal','Heatwave','Weekend'],'Heatwave')+field('Heatwave +°C','delta','range','min="0" max="10" step=".1" value="3"')+select('Weekend visitors','level',['Normal','Busy','Crowded']),'Save scenario')+'<p>Heatwaves use the temperature increase. Weekend assumptions are +0%, +10% or +25% for the month.</p>')+box('Saved comparisons · kWh',table('Name|Record|Month|Scenario|Change|Normal|Scenario kWh|Difference',d.scenarios.map(x=>[x.name,x.id,x.month,x.mode,x.mode==='Weekend'?x.level:x.mode==='Heatwave'?x.delta+'°C':'—',num(x.base),num(x.value),num(x.difference)])))
+ if(page==='Scenarios')body=box('Compare with normal demand',form('scenario',field('Scenario name','name')+target+select('Scenario','mode',['Normal','Heatwave','Weekend','Savings'],'Heatwave')+field('Heatwave +°C','delta','range','min="0" max="10" step=".1" value="3"')+field('Savings %','goal','range','min=0 max=40 value=15')+select('Weekend visitors','level',['Normal','Busy','Crowded']),'Save scenario')+'<p>Heatwaves use the temperature increase. Weekend assumptions are +0%, +10% or +25% for the month.</p>')+box('Saved comparisons · kWh',table('Name|Record|Month|Scenario|Change|Normal|Scenario kWh|Difference',d.scenarios.map(x=>[x.name,x.id,x.month,x.mode,x.mode==='Weekend'?x.level:x.mode==='Savings'?x.goal+'%':x.mode==='Heatwave'?x.delta+'°C':'—',num(x.base),num(x.value),num(x.difference)])))
  if(page==='Weather')body=box('Temperature profile · °C','<div style="max-width:540px;margin:auto">'+spark(targets.map(m=>d.weather[m].temp),'#d1882e')+'</div>'+'<div class="flex spread"><small>'+monthLabel(targets[0])+'</small><small>'+monthLabel(targets.at(-1))+'</small></div>')+body
  if(page==='Accuracy'&&d.results.length)body=box('Evaluation · kWh','<p>Teal · Actual &nbsp; Lime · Predicted</p>'+chart(d.results))+body
  if(page==='Forecast'&&d.forecasts.some(x=>x.id===id))body+=box('Actual vs. forecast · kWh','<p>Teal · Actual &nbsp; Lime · Forecast</p>'+chart(d.forecasts.filter(x=>x.id===id).sort((a,b)=>a.month.localeCompare(b.month)).slice(-12).map(x=>({...x,kwh:d.readings.find(r=>r.id===id&&r.month===x.month)?.kwh}))))
  if(page==='Recommendations')body=box('Savings planner','<label>Reduction target · 0–40%<input class="slider" id="goal" type="range" min="0" max="40" value="10" oninput="savingPlan()"></label><div id="saving" aria-live="polite"></div><small>Illustrative savings based on consumption in your selected period.</small>')+body
+ if(page==='Reports')body=reportPanel()
+ if(page==='Alerts')body+=notifications()
+ if(page==='Trends')body+=plot(rows)
+ if(page==='Accuracy')body+=grid(metric('RMSE · kWh',num(d.rmse)),metric('Baseline MAE · kWh',num(d.baselineMAE)))+box('Model comparison','<p>Baseline uses daily demand from the last training month. Both methods use the same holdout months.</p>'+table('Month|Actual|Temperature model|Baseline',d.results.map(x=>[x.month,num(x.kwh),num(x.pred),num(x.baseline)])))
+ if(page==='Forecast')body+=box('Forecast history',table('Time|Record|Month|kWh',(d.runs||[]).filter(r=>r.id===id).map(r=>[r.at,r.id,r.month,num(r.pred)])))
+ if(page==='Imports')body+=box('Verified coordinates',form('geo','<input type="hidden" name="type" value="geo">'+field('Drop CSV / XLSX','file','file'),'Import')+'<p>id, lat, lon · '+Object.keys(d.geo).length+' mapped</p>')
  m.innerHTML+=body
  if(page==='Recommendations')savingPlan()
  if(page==='Scenarios'){
  const f=$('form[data-a="scenario"]')
  f.parentNode.insertAdjacentHTML('afterend','<section class="forecastPreview" aria-live="polite"></section>')
- if(d.scenarios[0]?.id===id&&d.scenarios[0]?.month&&!focusMonth){
+ if(d.scenarios[0]?.id===id&&d.scenarios[0]?.month&&(!focusMonth||focusMonth===d.scenarios[0].month)){
  const prev=d.scenarios[0]
- for(const key of ['delta','level','mode','month'])f.elements[key].value=prev[key]
+ for(const key of ['delta','level','mode','month','goal'])f.elements[key].value=prev[key]
  }
  f.oninput=scenarioPreview;scenarioPreview()
  }
@@ -229,6 +250,7 @@ function download(){
  const csv=report.map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download=id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+// MODULES
 onhashchange=()=>{scrollTo(0,0);if(d){$('#msg').textContent='';render()}}
 run()
 </script></html>
