@@ -1,9 +1,22 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PowerWise | New Alamein</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#153b33;font:15px/1.5 system-ui}header{background:#093c33;color:white;padding:18px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}strong{font-size:23px;letter-spacing:-1px}strong:before{content:'ϟ';color:#c4f574;font:bold 30px Georgia;margin-right:8px}main,nav{width:min(1150px,92%);margin:auto}main{padding:28px 0}nav{display:flex;overflow:auto;gap:22px}a{color:#176551;font-weight:600}nav a{padding:15px 0;text-decoration:none;white-space:nowrap;color:#526861}nav a.active{border-bottom:3px solid #087957;color:#087957}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.5px;margin:0 0 16px}h2{font-size:19px;margin:0 0 14px}p,small,label{color:#516862}label{display:grid;gap:5px;font-size:14px}input,select,button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #cedbd6;background:white;color:inherit;max-width:100%}button{background:#09664f;color:white;cursor:pointer;font-weight:600;border:0}button:hover{background:#084539}header button,.lime{background:#cff58a;color:#123e36}header button:hover,.lime:hover{background:#acf25d}section{background:white;border:1px solid #e0e8e4;border-radius:15px;padding:22px;margin:0 0 18px;overflow:auto;min-width:0}.row,form{display:flex;gap:14px;align-items:end;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}.metric{font-size:28px;font-weight:650;display:block;margin-top:6px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}td,th{padding:12px;border-bottom:1px solid #e5ede8}th{font-size:13px;color:#536b64;background:#f5f8f6}aside{background:#0b493d;color:white;padding:clamp(25px,5vw,60px);border-radius:18px}aside p{color:#d0ece0}aside h1{font-size:clamp(36px,5vw,58px);line-height:1.08}svg{width:100%;display:block}.login{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin:5vh 0}.login section{padding:32px;margin:0}.login form{display:grid;align-items:stretch}#msg:not(:empty){padding:12px 5%;background:#fff0d3;color:#803800}.right{margin-left:auto}b{color:#087657}pre{white-space:pre-wrap}details{margin:12px 0}summary{cursor:pointer} @media(max-width:740px){.login{grid-template-columns:1fr;margin:0}.login svg{display:none}section{padding:15px}header{gap:10px}nav{gap:14px}label,select{max-width:100%}}
+:root{--ink:#102f37;--sub:#59717a;--green:#006f62;--lime:#cbf776;--bg:#eff4f4;--line:#dae5e4;--paper:white}
+body{font:14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}button,select{cursor:pointer}button,a,input,select{transition:background .18s,box-shadow .18s,transform .18s}button{background:var(--green);font-size:14px;padding:11px 17px}button:hover{background:#004e47}button:active{transform:scale(.97)}:focus-visible{outline:3px solid #f28c37;outline-offset:2px}section{background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 6px #123e3704;border-radius:18px;padding:22px}h1{font-size:32px;letter-spacing:-1.25px}h2{font-size:19px;letter-spacing:-.55px}small,p,label{color:var(--sub)}small{font-size:13px}label{font-size:13px;font-weight:500}input,select{font-size:14px;min-height:42px;color:var(--ink);background:#f8fbfa}input[type=checkbox]{accent-color:var(--green)}select{appearance:none;padding-right:35px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23276561' stroke-width='1.7' fill='none'/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat}
+main{max-width:1510px;width:100%;padding:30px 3.2%}header{background:#082e36;padding:20px 26px}strong:before{content:none}strong,.flex,.brand,.tilehead,.switch,nav a,.legend,.kv{display:flex;align-items:center;gap:10px}.brand{font-size:24px;letter-spacing:-1px;font-weight:700;color:white}.brand svg{width:33px}.ico{flex:none;width:19px;height:19px}nav{margin:0;padding:10px 15px;background:#082e36;width:100%;gap:6px}nav a,nav a.active{font-size:14px;font-weight:500;border:0;border-radius:9px;padding:13px 14px;color:#c7dcdf;gap:13px}nav a.active{background:var(--lime);color:#0d3838;font-weight:650}nav a:not(.active):hover{background:#144751}.caption{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:#557572}.spread{justify-content:space-between;flex-wrap:wrap}.shell #tag{display:none}.shell header button{background:transparent;color:#c7dcdf;padding:6px}.shell header button:hover{color:white}.avatar{border-radius:50%;background:#24575b;color:#dcffb6;display:grid;place-items:center;width:36px;height:36px;font-weight:700}.shell header{gap:10px}#account{font-size:14px;text-transform:capitalize}.shell #account small{color:#b0c9cb;font-size:12px}.bar{margin-bottom:24px}.bar h1{margin:2px 0 0}.pill,.switch{border-radius:10px;padding:4px;background:#e8efee;display:inline-flex;gap:2px}.pill{background:#e0f0e8;color:#146758;padding:6px 11px;font-size:12px;font-weight:600}.switch button,.ghost{background:transparent;color:var(--sub);font-size:13px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px;font-weight:600}.switch button.active,.switch button:hover,.ghost:hover{background:white;color:#0d564f;box-shadow:0 1px 4px #0f344514}.switch .ico{width:16px;height:16px}.ghost{border:1px solid var(--line);background:white;justify-content:center}.muted{font-size:13px;color:var(--sub)}.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.stat{position:relative;isolation:isolate}.stat:nth-child(1){background:#0a4648;color:white;border-color:#0a4648}.stat:nth-child(1) small{color:#bfe2db}.stat .amount{font-size:clamp(24px,2.15vw,35px);letter-spacing:-1px;font-weight:650;margin:10px 0 3px}.amount span{font-weight:500;font-size:15px;letter-spacing:0}.stat svg.spark{position:absolute;bottom:12px;right:12px;width:35%;z-index:-1}.stat .tilehead{font-weight:550}.stat .tilehead svg{color:#078779}.stat:first-child .tilehead svg{color:var(--lime)}
+.board{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(265px,1fr);gap:17px}.heat{display:grid;gap:5px;align-items:center;min-width:490px;padding:6px 4px 5px 1px}.scroll{overflow:auto;max-height:470px;margin:14px 0}.heat button{padding:0;min-width:0;height:31px;border-radius:5px}.heat .square{background:var(--col);position:relative}.square:hover,.square.pick{outline:2px solid #123842;outline-offset:1px;z-index:1}.square.pick:after{content:"";display:block;background:white;border:1px solid #315753;width:6px;height:6px;margin:auto;border-radius:100%}.heat .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;color:#32505a;font-size:13px;font-weight:500;text-align:left}.heat .label.chosen{font-weight:700;color:#007568}.heat .mo{color:#657d82;font-size:11px;text-align:center}.legend{font-size:12px;color:#516a70;gap:4px}.legend i{height:11px;width:19px;border-radius:3px}.hint{position:fixed;pointer-events:none;border-radius:10px;color:white;padding:10px 15px;background:#082e36;z-index:50;box-shadow:0 6px 15px #1235}.spot h2{font-size:23px;margin:15px 0 0}.spot .amount{font-size:30px;font-weight:650;letter-spacing:-1px;margin-top:12px}.kv{padding:10px 0;border-top:1px solid #e2ebea;justify-content:space-between;font-size:13px;color:#567078}.kv b{color:var(--ink)}.spot a{display:flex;justify-content:center;text-decoration:none;background:#e1f4ea;padding:11px;border-radius:8px;margin-top:14px}.spot a:hover{background:#c0ecd4}.spot .spark{margin:10px 0 14px}.rank{display:grid;grid-template-columns:22px 1fr auto;gap:10px;width:100%;background:none;color:var(--ink);align-items:center;text-align:left;font-weight:500;padding:10px 2px}.rank:hover{background:#edf7f2}.track{height:6px;background:#edf2f1;border-radius:5px;overflow:hidden;margin-top:6px}.track div{height:100%;background:#0b9784;border-radius:5px}.maparea{background:#082f39;border-radius:14px;margin:16px 0;color:white;padding:10px}.maparea svg{max-height:415px}.building{cursor:pointer;transition:filter .2s}.building:hover,.building:focus{filter:brightness(1.3)}.slider{flex:1;min-width:100px;accent-color:#078378;padding:0}.flow{animation:flow 5s linear infinite}@keyframes flow{to{stroke-dashoffset:-120}}@keyframes enter{from{opacity:0;transform:translateY(6px)}}main>section{animation:enter .22s ease-out}summary{padding:10px;background:#f1f7f5;border-radius:8px}.access{display:grid;grid-template-columns:1.22fr 1fr;min-height:100svh}.access aside{background:radial-gradient(ellipse at 50% 60%,#13545a,#062932 78%);border-radius:0;padding:6% 9%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.access h1{font-size:clamp(40px,4.25vw,74px);line-height:1.01;letter-spacing:-.05em;margin:36px 0 15px}.access aside h1 span{color:var(--lime)}.access aside p{font-size:16px;max-width:460px}.access aside>svg{margin:-3% -8%;width:116%;max-height:50vh}.access article{width:min(410px,85%);margin:auto;padding:36px 0}.access article h1{font-size:34px}.access form{display:grid;gap:14px;align-items:stretch}.access form input{width:100%;padding:13px;background:white}.access .role{display:flex;align-items:center;text-align:left;width:100%;margin:9px 0;gap:14px;background:white;color:#10363c;border:1px solid var(--line);border-radius:13px;padding:12px 16px}.role:hover{border-color:#158379;transform:translateY(-2px)}.role .ico:first-child{background:#d6f4e8;border-radius:11px;width:42px;height:42px;padding:10px;color:#087064}.role small{display:block;font-weight:400}.access .role .ico:last-child{margin-left:auto}.access .caption{margin-top:24px}.guest header,.guest nav{display:none}.guest main{padding:0;max-width:none}.guest #msg:not(:empty){position:fixed;top:0;right:0;z-index:100}.access footer{font-size:12px;color:#b9dcda}.access .caption{display:block}.access article p{font-size:14px}.access a{display:inline-block;margin-top:8px}.forecastPreview .track{height:15px}.forecastPreview .track div{transition:width .2s}.scenarioValue{font-size:30px;font-weight:650}.warm{color:#ac5524}.ocean{color:#006951}
+@media(min-width:1050px){.shell{padding-left:222px}.shell header,.shell nav{width:222px;position:fixed;left:0}.shell header{top:0;height:88px}.shell nav{flex-direction:column;top:88px;bottom:0;padding:12px 16px 115px;overflow:auto}.shell nav:before{content:"WORKSPACE";font-size:10px;font-weight:600;color:#84aaa9;letter-spacing:2px;margin:12px 14px}.shell #account{position:fixed;bottom:20px;left:16px;width:188px;z-index:4;background:#103c44;padding:14px;border-radius:12px}.shell header{z-index:5}}
+@media(max-width:1190px){.board{grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr)}.stat svg.spark{width:26%}section{padding:17px}.heat{min-width:460px}}
+@media(max-width:940px){.board,.access{grid-template-columns:1fr}.access aside{padding:22px 6%;position:relative}.access aside>svg{position:absolute;right:0;bottom:-15px;width:43%;margin:0}.access aside p,.access footer{display:none}.access h1{font-size:clamp(24px,5vw,44px);margin:20px 0}.access article{padding:24px 0}.stat svg.spark{display:none}.access{min-height:auto}.shell nav{width:100%}}
+@media(max-width:650px){.numbers{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat{padding:14px;margin:0}.stat:first-child{grid-column:1/-1}.stat:first-child svg.spark{display:block;width:33%}.stat .amount{font-size:21px}.stat .tilehead{font-size:13px}.bar{gap:12px;margin-bottom:15px}.brand{font-size:20px}.shell header{padding:12px}.shell #account small,.shell .avatar{display:none}.shell nav{padding:4px 10px 12px}.shell nav a{padding:9px 12px}main{padding:19px 14px}.switch button{padding:7px 9px}.heat .label{position:sticky;left:0;background:white;z-index:3}.board{gap:0}.heat{min-width:525px}.access aside>svg{width:45%}.access article{width:90%}.access h1{max-width:65%}h1{font-size:27px}.legend i{width:13px}.bar .flex{flex-wrap:wrap}form label{flex-grow:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}.row{margin-top:10px} .role{line-height:1.45} .access article input{min-width:0}.access article form{grid-template-columns:minmax(0,1fr)}.access article form button{width:100%}.stat small{display:block;max-width:70%}.hint{max-width:90vw}.access article h1{line-height:1.2} .spot h2{overflow-wrap:anywhere} .board>*{min-width:0} @media(max-width:650px){.stat small{max-width:100%}}
+@media(max-width:650px){.heat .label{text-align:left;font-size:12px}.heat button{height:34px}.stat .amount{font-size:20px}.stat:first-child .amount{font-size:25px}.access aside>svg{bottom:0}.spot .spark{max-height:112px}.switch{max-width:100%}.tilehead{gap:4px}.rank{font-size:13px}.bar .caption{font-size:10px}}
+input[type=range]{accent-color:#067e6c;cursor:pointer}form[data-a=scenario] label:has(input[type=range]){min-width:180px}form[data-a=scenario] input[type=range]{padding:0}section .flex select{max-width:100%}
 </style><header><strong>PowerWise</strong><span id="tag"></span><span class="right" id="account"></span></header><nav></nav><div id="msg" role="status"></div><main>Loading…</main>
 <script>
-const $=s=>document.querySelector(s),proto=location.pathname.startsWith('/prototype'),pages={manager:['Dashboard','Forecast','Trends','Alerts','Recommendations','Reports','Database'],analyst:['Imports','Weather','Accuracy','Scenarios','Database'],admin:['Users','Database']}
+const $=s=>document.querySelector(s),proto=location.pathname.startsWith('/prototype'),pages={manager:['Dashboard','Forecast','Trends','Alerts','Recommendations','Reports','Database'],analyst:['Imports','Explorer','Weather','Accuracy','Scenarios','Database'],admin:['Users','Database']}
 let d,id='',from='',to='',page=''
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2})
 const box=(title,body)=>'<section><h2>'+title+'</h2>'+body+'</section>'
@@ -14,7 +27,7 @@ const select=(label,name,options,selected='')=>'<label>'+label+'<select name="'+
 const field=(label,name,type='text',attrs='')=>'<label>'+label+'<input required type="'+type+'" name="'+name+'" '+attrs+'></label>'
 const form=(action,fields,title)=>'<form data-a="'+action+'">'+fields+'<button>'+title+'</button></form>'
 function chart(rows){
- const peak=Math.max(1,...rows.flatMap(x=>[x.kwh,x.pred||0])),w=660/Math.max(1,rows.length)
+ const peak=Math.max(1,...rows.flatMap(x=>[x.kwh||0,x.pred||0])),w=660/Math.max(1,rows.length)
  return '<svg viewBox="0 0 720 252" role="img" aria-label="Monthly kWh">'+[0,.5,1].map(t=>'<path stroke="#a9bdb6" opacity=".35" d="M45 '+(215-t*185)+'h660"/><text x="0" y="'+(219-t*185)+'" font-size="12" fill="currentColor">'+Intl.NumberFormat('en',{notation:'compact'}).format(t*peak)+'</text>').join('')+rows.map((r,i)=>[r.kwh,r.pred].map((v,j)=>v==null?'':'<rect rx="3" x="'+(50+i*w+j*w*.38)+'" y="'+(215-v/peak*185)+'" width="'+w*.34+'" height="'+v/peak*185+'" fill="'+(j?'#b0d855':'#24a882')+'"><title>'+r.month+' · '+num(v)+' kWh</title></rect>').join('')+'<text x="'+(50+i*w)+'" y="238" fill="currentColor" font-size="12">'+r.month.slice(-2)+'</text>').join('')+'</svg>'
 }
 async function run(action='read',data={}){
@@ -24,7 +37,7 @@ async function run(action='read',data={}){
  const v=await r.json()
  if(!r.ok)throw Error(v.error)
  d=v
- if(['logout','login','import'].includes(action)){id=from=to=''}
+ if(['logout','login','import'].includes(action)){id=from=to=focusMonth=chosenYear=compareId='';mode='Heatmap'}
  if(action==='logout')history.replaceState(null,'',location.pathname)
  render()
  if(!['login','logout','read'].includes(action))$('#msg').textContent=action==='import'?d.imports[0].accepted+' accepted · '+d.imports[0].rejected+' rejected':'Saved to database'
@@ -39,29 +52,150 @@ document.onsubmit=async e=>{
  run(a,b)
 }
 function login(role){run('login',{email:role+'@powerwise.test',password:'Power2025'})}
+const paths={
+Dashboard:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+Forecast:'M2 18l7-8 5 4 8-10M15 4h7v7',Trends:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
+Alerts:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 21h4M12 1v2',
+Recommendations:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+Reports:'M5 2h10l4 4v16H5zM9 11h6m-6 5h6M14 2v5h5',
+Database:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+Imports:'M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6',
+Weather:'M6 17a4 4 0 1 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1 0 7ZM8 20l-1 2m6-2-1 2',
+Accuracy:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9',
+Scenarios:'M3 6h6m4 0h8M3 18h11m4 0h3M9 4h4v4H9zM14 16h4v4h-4z',
+Users:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2c0-7 16-7 16 0v2',
+City:'M2 21h20M4 21V8l7-4v17m0-11 9-4v15M7 11v2m8-1v2',
+bolt:'M14 2L4 14h7l-1 8 10-12h-7z',more:'M9 5l7 7-7 7',
+exit:'M10 4H3v16h7m-2-8h13m-5-5 5 5-5 5',calendar:'M3 5h18v16H3zM7 2v6m10-6v6M3 11h18'}
+const icon=n=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`
+const logo=`<span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#c6f777" d="M18 1H32L20 16H36L10 39L17 23H4Z"/><path fill="#3cc5ad" d="M4 17L13 1H3Z"/></svg>PowerWise</span>`
+let focusMonth='',mode='Heatmap',relative=false,playing=0,chosenYear='',compareId=''
+const monthLabel=m=>m?new Date(m+'-01T12:00Z').toLocaleString('en',{month:'short',year:'numeric'}):'—'
+const tones=['#dff3ed','#b5ead6','#7fdbbc','#43c5a5','#16ac92','#088979','#056558','#083f42']
+const unit=v=>v==null?'—':num(Math.round(v))
+function spark(vals,col='#009a83',mark=-1){
+ const peak=Math.max(...vals,1),min=Math.min(...vals,0),xy=vals.map((v,i)=>[6+i*228/Math.max(1,vals.length-1),79-(v-min)*68/(peak-min)])
+ if(!xy.length)return ''
+ const line=xy.map(p=>p.join(',')).join(' ')
+ return `<svg class="spark" viewBox="0 0 240 86" aria-hidden="true"><polygon points="6,84 ${line} ${xy.at(-1)[0]},84" fill="${col}" opacity=".12"/><polyline points="${line}" stroke="${col}" opacity=".95" stroke-width="3" stroke-linejoin="round" fill="none"/>${xy[mark]?`<path d="M${xy[mark][0]} 8V84" stroke="#8ba4a5" stroke-dasharray="3 3"/><circle cx="${xy[mark][0]}" cy="${xy[mark][1]}" r="5" fill="${col}" stroke="white" stroke-width="2"/>`:''}</svg>`
+}
+function district(items,limit,art=false){
+ const columns=4,nrows=Math.ceil(items.length/columns),height=358+56*nrows
+ let ground='',blocks=''
+ for(let k=0;k<items.length;k++){
+ const row=Math.floor(k/columns),col=k%columns,x=320+(col-row)*106,y=159+(row+col)*55,r=items[k],v=r.kwh,ratio=(v||0)/Math.max(1,limit),h=Math.round(12+124*ratio),w=42,selected=!art&&id===r.id
+ const roof=selected?'#ffcd71':ratio>.8?'#c7f87b':ratio>.52?'#64e6bd':'#a2eeee'
+ ground+=`<g transform="translate(${x} ${y})"><path d="M-100 0L0 51 100 0 0-51Z" fill="#15515a" stroke="#37818a"/><path d="M-104 0L0 54 104 0" fill="none" stroke="#72d9ba" stroke-width="1.6" stroke-dasharray="6 24" class="flow"/><path d="M-64 2l55 27 68-32-55-29Z" fill="#0b353d"/><ellipse cx="55" cy="3" rx="9" ry="4" fill="#082e36"/><path stroke="#90d6b7" stroke-width="3" d="M55 0v-15"/><path fill="#4dbf95" d="M45-10l10-29 10 29-10 5Z"/></g>`
+ let windows=''
+ for(let f=8;f<h-4;f+=10)for(let j=0;j<4;j++){
+ const off=j*9+4
+ windows+=`<path stroke="${(f+j+k)%5===0?'#ffdd90':roof}" stroke-width="4" opacity="${(f+j+k)%3===0?.95:.43}" d="M${off} ${-f-off/2}l6-3 M${-off} ${-f-off/2}l-6-3"/>`
+ }
+ blocks+=`<g transform="translate(${x} ${y+20})" ${art?'':`class="building" role="button" tabindex="0" aria-label="${esc(r.site)} · ${num(v)} kWh" onclick="pick('${r.id}','${focusMonth}')" onkeydown="if(event.key==='Enter')this.click?this.click():pick('${r.id}','${focusMonth}')"`}><title>${esc(r.site)} · ${num(v)} kWh</title><path d="M0 0l-42-21v-${h}l42 21Z" fill="#28798a" stroke="${roof}"/><path d="M0 0l42-21v-${h}l-42 21Z" fill="#104653" stroke="${roof}"/>${windows}<path transform="translate(0 -${h})" d="M0 0l42-21-42-21-42 21Z" fill="${roof}"/><path transform="translate(0 -${h})" d="M0-8l24-12-24-12-24 12Z" fill="#0a5859" opacity=".5"/>${art?'':`<text y="${-h-52}" text-anchor="middle" stroke="#082f39" stroke-width="5" paint-order="stroke" fill="${roof}" font-size="19" font-weight="700">${k+1}</text>`}</g>`
+ }
+ return `<svg viewBox="${200-(nrows-1)*106} -36 ${560+(nrows-1)*106} ${height}" aria-label="Illustrative energy district"><defs><pattern id="roads" width="106" height="55" patternUnits="userSpaceOnUse"><path d="M0 0L106 55M106 0L0 55" stroke="#74bbbe" opacity=".12" fill="none"/></pattern></defs><rect x="-900" y="0" width="1900" height="${height}" fill="url(#roads)"/>${ground}${blocks}</svg>`
+}
+function access(){
+ const demoRoles=[['manager','Energy Manager','Dashboard'],['analyst','Energy Analyst','Trends'],['admin','Administrator','Users']]
+ return `<div class="access"><aside>${logo}<div><h1>New Alamein<br><span>Energy Monitor</span></h1><p>Explore electricity use across the city and see how rising temperatures affect demand.</p></div>${district([62,98,47,74,51,38,84,41].map((kwh,i)=>({kwh,site:'Block '+(i+1)})),100,true)}<footer>NEW ALAMEIN, EGYPT &nbsp; / &nbsp; ILLUSTRATIVE CITY MODEL</footer></aside><article><h1>${proto?'Interactive prototype':'Sign in'}</h1>${form('login',field('Email','email','email','placeholder="name@example.com" autocomplete="username"')+field('Password','password','password','autocomplete="current-password" placeholder="Enter password"'),'Sign in')}<div class="caption">Quick access · demo accounts</div>${demoRoles.map(([r,label,i])=>`<button class="role" onclick="login('${r}')">${icon(i)}<span>${label}<small>${r}@powerwise.test</small></span>${icon('more')}</button>`).join('')}<p>Demo password &nbsp; <b>Power2025</b></p><small>Each browser has its own demo workspace. Use sample data only.</small><br><a href="${proto?'/':'/prototype'}">${proto?'Open application':'Explore interactive prototype'}</a></article></div>`
+}
+function pick(record,month){
+ if(playing)stop()
+ id=record;focusMonth=month
+ const top=$('.scroll')?.scrollTop,left=$('.scroll')?.scrollLeft
+ if(page==='Dashboard'||page==='Explorer'){overview();if($('.scroll')){$('.scroll').scrollTop=top||0;$('.scroll').scrollLeft=left||0}}
+}
+function tip(btn){
+ const t=$('.hint'),rect=btn.getBoundingClientRect()
+ t.textContent=btn.getAttribute('aria-label');t.hidden=false
+ t.style.left=Math.max(5,Math.min(innerWidth-t.offsetWidth-8,rect.left))+'px'
+ t.style.top=(rect.top>80?rect.top-t.offsetHeight-8:rect.bottom+8)+'px'
+}
+function stop(){clearInterval(playing);playing=0}
+function togglePlay(){
+ if(playing)stop()
+ else playing=setInterval(()=>{const a=d.months.filter(m=>m.startsWith(chosenYear));focusMonth=a[(a.indexOf(focusMonth)+1)%a.length];overview()},1600)
+ overview()
+}
+function changeYear(y){stop();chosenYear=y;focusMonth='';overview()}
+function goTo(p){from=chosenYear+'-01';to=chosenYear+'-12';const ms=d.months.filter(m=>m.startsWith(chosenYear));from=ms[0];to=ms.at(-1);scrollTo(0,0);history.pushState(null,'','#'+p);run()}
+
+function overview(){
+ const years=[...new Set(d.months.map(m=>m.slice(0,4)))]
+ if(!years.includes(chosenYear))chosenYear=years.at(-1)
+ const months=d.months.filter(m=>m.startsWith(chosenYear)),data=d.readings.filter(x=>x.month.startsWith(chosenYear))
+ const matrix=new Map(data.map(x=>[x.id+x.month,x.kwh])),lookup=(i,m)=>matrix.get(i+m)
+ const sites=d.summary.map(x=>{const vals=months.map(m=>lookup(x.id,m)),valid=vals.filter(n=>n!=null)
+ return {...x,vals,hi:Math.max(...valid),lo:Math.min(...valid),total:valid.reduce((s,n)=>s+n,0),n:valid.length}}).filter(x=>x.n).sort((a,b)=>b.total-a.total)
+ const peak=Math.max(...data.map(x=>x.kwh)),low=Math.min(...data.map(x=>x.kwh)),monthTotals=months.map(m=>sites.reduce((s,x)=>s+(lookup(x.id,m)||0),0)),peakIndex=monthTotals.indexOf(Math.max(...monthTotals)),total=monthTotals.reduce((s,n)=>s+n,0)
+ if(!months.includes(focusMonth))focusMonth=months[peakIndex]
+ if(!sites.some(x=>x.id===id))id=sites[0].id
+ const selected=sites.find(x=>x.id===id),val=lookup(id,focusMonth),idx=months.indexOf(focusMonth),mean=selected.total/selected.n,delta=mean&&val!=null?100*(val/mean-1):null
+ const weather=d.weather[focusMonth],temp=weather?.temp,forecast=d.forecasts.find(x=>x.id===id&&x.month===focusMonth)?.pred
+ const tile=(i,title,value,u,sub,vals,color)=>`<section class="stat"><div class="tilehead">${icon(i)}${title}</div><div class="amount">${value} <span>${u}</span></div><small>${sub}</small>${spark(vals,color)}</section>`
+ const focus=`<section class="spot"><div class="flex spread"><span class="caption">Selected reading</span><span class="pill">${monthLabel(focusMonth)}</span></div><h2>${esc(selected.site)}</h2><small>${id}</small><div class="amount">${num(val)} <span>kWh</span></div><div class="${delta>0?'warm':'ocean'}">${delta==null?'No comparison':(delta>0?'+':'')+num(delta)+'% vs. site average'}</div>${selected.n===months.length?spark(selected.vals,'#068574',idx):'<p>Incomplete time series</p>'}<div class="kv">Site average <b>${unit(mean)} kWh</b></div><div class="kv">Mean temperature <b>${num(temp)} °C</b></div><div class="kv">Saved forecast <b>${forecast==null?'—':num(forecast)+' kWh'}</b></div><a href="#${d.role==='manager'?'Forecast':'Scenarios'}" onclick="event.preventDefault();goTo('${d.role==='manager'?'Forecast':'Scenarios'}')">${d.role==='manager'?'Forecast this site':'Simulate a scenario'}</a></section>`
+ const heat=()=>`<div class="flex spread"><h2 style="margin:0">Consumption heatmap</h2><div class="switch"><button class="${relative?'':'active'}" onclick="relative=false;overview()">All sites</button><button class="${relative?'active':''}" onclick="relative=true;overview()">Per site</button></div></div><p class="muted">Select a cell to inspect its monthly reading.</p><div class="scroll"><div class="heat" style="grid-template-columns: minmax(106px,1.1fr) repeat(${months.length},minmax(18px,0.36fr))"><div></div>${months.map(m=>`<div class="mo">${monthLabel(m).slice(0,3)}</div>`).join('')}${sites.map(x=>`<button class="label ${x.id===id?'chosen':''}" title="${esc(x.site)} · ${x.id}" onclick="pick('${x.id}','${focusMonth}')">${esc(x.site)}${d.sample?'':' · '+x.id}</button>`+x.vals.map((v,j)=>{
+ if(v==null)return '<span class="mo">—</span>'
+ const t=relative?(v-x.lo)/(x.hi-x.lo||1):(v-low)/(peak-low||1)
+ return `<button class="square ${x.id===id&&j===idx?'pick':''}" style="--col:${tones[Math.round(t*7)]}" aria-label="${esc(x.site)} · ${x.id} · ${monthLabel(months[j])} · ${num(v)} kWh" onmouseenter="tip(this)" onfocus="tip(this)" onmouseleave="$('.hint').hidden=true" onblur="$('.hint').hidden=true" onclick="pick('${x.id}','${months[j]}')"></button>`
+ }).join('')).join('')}</div></div><div class="flex spread"><div class="legend">${relative?'Min':unit(low)} ${tones.map(c=>`<i style="background:${c}"></i>`).join('')} ${relative?'Max':unit(peak)+' kWh'}</div><small>${relative?'Each row uses its own range':'One scale for all sites'}</small></div><div class="hint" hidden></div>`
+ const city=()=>{
+ const group=Math.floor(sites.findIndex(x=>x.id===id)/8)*8,items=sites.slice(group,group+8).map(x=>({...x,kwh:lookup(x.id,focusMonth)}))
+ return `<div class="flex spread"><h2 style="margin:0">Energy district</h2><span class="pill">${monthLabel(focusMonth)}</span></div><p>Illustrative layout · Tower height represents monthly kWh. Select a tower to see details.</p><div class="maparea">${district(items,peak)}</div><div class="flex"><button onclick="togglePlay()">${playing?'Pause':'Play'}</button><input class="slider" aria-label="Month" type="range" min="0" max="${months.length-1}" value="${idx}" onchange="stop();focusMonth=d.months.filter(m=>m.startsWith(chosenYear))[this.value];overview()"><b>${monthLabel(focusMonth)}</b></div><div class="row">${items.map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k+1} · ${esc(x.site)} (${num(x.kwh)})</button>`).join('')}</div>${sites.length>8?`<div class="flex">${sites.filter((x,k)=>k%8===0).map((x,k)=>`<button class="ghost" onclick="pick('${x.id}','${focusMonth}')">${k*8+1}–${Math.min(k*8+8,sites.length)}</button>`).join('')}</div>`:''}`}
+ const second=sites.find(x=>x.id===compareId&&x.id!==id)||sites.find(x=>x.id!==id)
+ const compare=second?`<div class="flex spread"><h2 style="margin:0">Site comparison</h2><select aria-label="Compare with" onchange="compareId=this.value;overview()">${sites.filter(x=>x.id!==id).map(x=>`<option value="${x.id}" ${x===second?'selected':''}>${esc(x.site)} · ${x.id}</option>`).join('')}</select></div><p><b>● ${esc(selected.site)}</b> &nbsp; <span style="color:#897206">● ${esc(second.site)}</span> &nbsp; · kWh</p>${chart(months.map((month,j)=>({month,kwh:selected.vals[j],pred:second.vals[j]})))}<small>${selected.n===second.n&&second.n===months.length?'Difference in totals · '+unit(Math.abs(selected.total-second.total))+' kWh':'Missing months are left blank.'}</small>`:'<p>Import a second site to compare consumption.</p>'
+ $('main').innerHTML=`<div class="flex spread bar"><div><div class="caption">${proto?'Interactive prototype':'New Alamein'} &nbsp; / &nbsp; ${d.sample?'Demo electricity':'Imported electricity'} · ${d.weatherDemo?'Demo weather':'Imported weather'}</div><h1>Energy overview</h1></div><div class="flex"><div class="switch">${['Heatmap','City'].map(v=>`<button class="${v===mode?'active':''}" onclick="stop();mode='${v}';overview()">${icon(v==='City'?'City':'Dashboard')}${v}</button>`).join('')}</div><select aria-label="Year" onchange="changeYear(this.value)">${years.map(y=>`<option ${y===chosenYear?'selected':''}>${y}</option>`).join('')}</select></div></div>
+ <div class="numbers">${tile('bolt','Total consumption',unit(total),'kWh',sites.length+' records · '+months.length+' months',monthTotals,'#c6f777')}${tile('Forecast','Peak month',monthLabel(months[peakIndex]),'',unit(monthTotals[peakIndex])+' kWh',monthTotals,'#139d87')}${tile('City','Highest use',unit(sites[0].total),'kWh',esc(sites[0].site),sites[0].vals.map(x=>x||0),'#d49a41')}</div>
+ <div class="board"><section>${mode==='City'?city():heat()}</section>${focus}</div><div class="board"><section>${compare}</section><section><h2>Top 5 sites</h2><small>Total consumption · kWh</small>${sites.slice(0,5).map((x,j)=>`<button class="rank" onclick="pick('${x.id}','${focusMonth}');document.querySelector('.board').scrollIntoView({block:'start'})"><small>0${j+1}</small><span>${esc(x.site)}<div class="track"><div style="width:${x.total/(sites[0].total||1)*100}%"></div></div></span>${unit(x.total)}</button>`).join('')}</section></div>`
+}
+function scenarioPreview(){
+ const f=$('form[data-a="scenario"]'),b=Object.fromEntries(new FormData(f)),m=b.month
+ const days=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5),0)).getUTCDate()
+ const history=d.readings.filter(x=>x.id===id&&x.month<m&&d.weather[x.month]?.n===days(x.month))
+ f.querySelector('[name=delta]').parentNode.hidden=b.mode!=='Heatwave'
+ f.querySelector('[name=level]').parentNode.hidden=b.mode!=='Weekend'
+ const out=$('.forecastPreview')
+ if(history.length<4||d.weather[m]?.n!==days(m)){out.textContent='Choose a month with complete weather and four earlier months.';return}
+ const avg=fn=>history.reduce((s,x)=>s+fn(x),0)/history.length,x=r=>d.weather[r.month].temp,y=r=>r.kwh/days(r.month),mx=avg(x),my=avg(y),slope=avg(r=>(x(r)-mx)*(y(r)-my))/(avg(r=>(x(r)-mx)**2)||1)
+ const calc=t=>Math.round(Math.max(0,my+slope*(d.weather[m].temp+t-mx))*days(m)*100)/100
+ const base=calc(0),val=b.mode==='Heatwave'?calc(+b.delta):b.mode==='Weekend'?Math.round(base*({Normal:1,Busy:1.1,Crowded:1.25}[b.level])*100)/100:base
+ out.innerHTML=`<div class="flex spread"><div><small>Estimated change · ${monthLabel(m)}</small><div class="scenarioValue ${val>base?'warm':'ocean'}">${val>base?'+':''}${num(val-base)} kWh</div></div><span class="pill">${b.mode==='Heatwave'?'+'+b.delta+' °C':b.mode==='Weekend'?b.level+' weekend':'Normal conditions'}</span></div>`+[base,val].map((v,i)=>`<p>${i?'Scenario':'Baseline'} · ${num(v)} kWh</p><div class="track"><div style="background:${i?'#dca450':'#0c8978'};width:${v/Math.max(base,val,1)*100}%"></div></div>`).join('')
+}
+
+function savingPlan(){
+ const slider=$('#goal'),out=$('#saving')
+ const base=d.readings.filter(r=>r.id===id&&r.month>=from&&r.month<=to).reduce((sum,r)=>sum+r.kwh,0)
+ const saved=base*Number(slider.value)/100
+ out.innerHTML=`<div class="flex spread"><div><small>Potential reduction</small><div class="scenarioValue ocean">${num(saved)} kWh</div></div><span class="pill">${slider.value}% target</span></div><div class="track" style="height:14px;background:#c7ec8c"><div style="width:${100-slider.value}%"></div></div><div class="flex spread"><p>After savings · ${num(base-saved)} kWh</p><small>Original · ${num(base)} kWh</small></div>`
+}
 function render(){
+ stop()
+ document.body.className=d.role?'shell':'guest'
+ $('header strong').innerHTML=logo
+
  $('#tag').textContent=proto?'Interactive prototype':'New Alamein'
  const m=$('main'),nav=$('nav')
  nav.innerHTML=$('#account').innerHTML=''
  if(!d.role){
- m.innerHTML='<div class="login"><aside><p>ENERGY MONITORING &nbsp; / &nbsp; NEW ALAMEIN</p><h1>Electricity use, month by month</h1><p>Compare demand across sites and test how heat affects consumption.</p>'+chart([42,48,52,64,75,83,98,96,76,68,57,45].map((kwh,i)=>({month:String(i+1).padStart(2,'0'),kwh,pred:i>8?kwh+6:null})))+'<small style="color:white">Illustrative monthly profile · Jan – Dec</small></aside>'+box('Sign in',form('login',field('Email','email','email')+field('Password','password','password'),'Sign in')+'<p>Explore a demo role</p><div class="row">'+['manager','analyst','admin'].map(r=>'<button onclick="login(\''+r+'\')">'+r[0].toUpperCase()+r.slice(1)+'</button>').join('')+'</div><p>This browser has its own workspace. Use sample data only on the hosted demo.</p><a href="'+(proto?'/':'/prototype')+'">'+(proto?'Open application':'Explore prototype')+'</a>')+'</div>';return}
+ m.innerHTML=access();return}
  const list=pages[d.role]
  page=list.includes(location.hash.slice(1))?location.hash.slice(1):list[0]
- $('#account').innerHTML=d.role+' &nbsp; <button onclick="run(\'logout\')">Sign out</button>'
- nav.innerHTML=list.map(p=>'<a class="'+(p===page?'active':'')+'" href="#'+p+'">'+p+'</a>').join('')
- m.innerHTML='<h1>'+page+'</h1>'
+ $('#account').innerHTML=`<div class="flex"><span class="avatar">${d.role[0].toUpperCase()}</span><span>${d.role}<small style="display:block">${proto?'Prototype':'Workspace'}</small></span><button title="Sign out" aria-label="Sign out" onclick="run('logout')">${icon('exit')}</button></div>`
+ nav.innerHTML=list.map(p=>'<a class="'+(p===page?'active':'')+'" href="#'+p+'">'+icon(p==='Explorer'?'Dashboard':p)+p+(p==='Alerts'&&d.alerts.length?' ('+d.alerts.length+')':'')+'</a>').join('')
+ if(page==='Dashboard'||page==='Explorer'){overview();return}
+ m.innerHTML='<div class="caption">'+(proto?'Interactive prototype':'New Alamein')+' / '+d.role+'</div><h1>'+page+'</h1>'
  if(page==='Database'){m.innerHTML+=box('SQLite · workspaces','<p>Saved values for this browser, read back from the database.</p><pre>'+esc(JSON.stringify(d.saved,null,2))+'</pre><button onclick="run()">Refresh database</button>');return}
  const role=select('Role','role',['manager','analyst','admin'])
  if(page==='Users'){
+ m.innerHTML+=grid(...['manager','analyst','admin'].map(r=>metric(r[0].toUpperCase()+r.slice(1)+' · active custom users',d.users.filter(u=>u.role===r&&!u.disabled).length)))
  m.innerHTML+=box('Create account',form('create',field('Email','email','email')+field('Password','password','password','minlength="8"')+role,'Create'))+box('Workspace accounts',d.users.map(u=>'<p>'+esc(u.email)+' · '+(u.disabled?'Disabled':'Active')+'</p>'+form('role','<input type="hidden" name="email" value="'+esc(u.email)+'">'+select('Role','role',['manager','analyst','admin'],u.role)+'<button type="button" onclick="this.form.dataset.a=\'disable\';this.form.requestSubmit()">'+(u.disabled?'Enable':'Disable')+'</button>','Save role')).join('')||'No custom accounts yet.');return}
  const ids=d.summary.map(x=>x.id).sort(),months=d.months,targets=Object.keys(d.weather).sort()
- id=id||ids[0];from=from||months[0];to=to||months.at(-1)
+ id=ids.includes(id)?id:ids[0];from=from||months[0];to=to||months.at(-1)
  const site=d.summary.find(x=>x.id===id),rows=d.readings.filter(r=>r.id===id&&r.month>=from&&r.month<=to).sort((a,b)=>a.month.localeCompare(b.month)).map(r=>({...r,pred:d.forecasts.find(f=>f.id===id&&f.month===r.month)?.pred}))
- const target=select('Target month','month',targets,targets.at(-3)),filters=form('filter',select('Record','id',ids,id)+select('From','from',months,from)+select('To','to',months,to),'Apply')
+ const target=select('Target month','month',targets,targets.includes(focusMonth)&&targets.indexOf(focusMonth)>=4?focusMonth:targets.at(-3)),filters=form('filter',select('Record','id',ids,id)+select('From','from',months,from)+select('To','to',months,to),'Apply')
  m.innerHTML+='<p>Electricity · '+(d.sample?'Sample':'Imported')+' &nbsp; / &nbsp; Weather · '+(d.weatherDemo?'Sample':'Imported')+'</p>'
  if(!['Imports','Weather','Alerts'].includes(page))m.innerHTML+=box(esc(site.site),filters)
  let body=''
- if(page==='Dashboard')body=grid(metric('Period total · all records (kWh)',num(d.summary.reduce((s,x)=>s+x.total,0))),metric('Selected record (kWh)',num(site.total)),metric('Open alerts · all months',d.alerts.length))+box('Monthly consumption · '+id,chart(rows.slice(-12))+'<small>🟢 Actual &nbsp; 🟡 Forecast · kWh · latest 12 selected months</small>')+box('Top five records by period total',table('ID|Site|kWh',d.summary.filter(x=>x.count).slice(0,5).map(x=>[x.id,x.site,num(x.total)])))
  if(page==='Forecast')body=box('Monthly forecast',form('forecast',target+select('Months','horizon',[1,2,3]),'Generate')+'<p>Requires four earlier months and daily weather for each target. Historical dates replay past forecasts using observed weather.</p>')+box('Saved forecasts · '+id,table('Month|Forecast (kWh)',d.forecasts.filter(x=>x.id===id).map(x=>[x.month,num(x.pred)])))
  if(page==='Trends')body=box('Monthly trend · kWh',chart(rows.slice(-12)))+box('Historical monthly mean · '+num(site.mean)+' kWh',table('Month|kWh|Difference from mean|Above limit',rows.map(r=>[r.month,num(r.kwh),num(r.kwh-site.mean),d.limits[id]==null?'Unset':r.kwh>d.limits[id]?'Yes':'No'])))
  if(page==='Alerts')body=box('Set a monthly threshold',form('limit',select('Record','scope',[...ids,'ALL'],id)+field('Limit in kWh','limit','number','min=".01" step=".01"'),'Save limit')+'<p>ALL sums saved forecasts for each month. Alerts appear only above the limit.</p>'+table('Record|Limit (kWh)',Object.entries(d.limits)))+box('Forecast alerts',d.alerts.map(x=>'<details><summary>'+x.id+' · '+x.month+'</summary>Forecast '+num(x.pred)+' kWh · Limit '+num(x.limit)+' kWh · Excess '+num(x.pred-x.limit)+' kWh</details>').join('')||'No alerts')
@@ -74,13 +208,27 @@ function render(){
  body=box(power?'Electricity CSV · id,site,month,kwh':'Weather CSV · Open-Meteo or date,temp,humidity,rain',form('import','<input type="hidden" name="type" value="'+(power?'readings':'weather')+'">'+field('CSV file','file','file','accept=".csv"')+select('Replace current data?','replace',['no','yes'])+(power?field('Confirm kWh','confirm','checkbox'):''),'Import')+'<p>Importing valid rows clears previous forecasts, reviews and scenarios. Replacing electricity also resets limits.</p>')+box('Import history',d.imports.map(x=>'<details><summary>'+esc(x.file)+' · '+x.accepted+' accepted · '+x.rejected+' rejected · '+esc(x.at)+'</summary>'+x.errors.map(esc).join('<br>')+'</details>').join('')||'No uploads yet')+(power?box('Electricity records',table('ID|Site|Months|Total kWh',d.summary.map(x=>[x.id,x.site,x.count,num(x.total)]))):box('Monthly weather',table('Month|Days|Mean °C|Humidity %|Rain mm',targets.map(k=>[k,d.weather[k].n,d.weather[k].temp,d.weather[k].humidity,d.weather[k].rain]))))
  }
  if(page==='Accuracy')body=box('Mean absolute error · '+num(d.mae)+' kWh','<p>Up to three later months held out. The model fits earlier daily demand against temperature and uses observed test weather. Lower error is better.</p>'+table('Month|Actual kWh|Predicted kWh|Absolute error',d.results.map(r=>[r.month,num(r.kwh),num(r.pred),num(Math.abs(r.kwh-r.pred))])))
- if(page==='Scenarios')body=box('Compare with normal demand',form('scenario',field('Scenario name','name')+target+select('Scenario','mode',['Normal','Heatwave','Weekend'])+field('Heatwave +°C','delta','number','min="0" max="10" step=".1" value="3"')+select('Weekend visitors','level',['Normal','Busy','Crowded']),'Save scenario')+'<p>Heatwaves use the temperature increase. Weekend assumptions are +0%, +10% or +25% for the month.</p>')+box('Saved comparisons · kWh',table('Name|Record|Month|Scenario|Change|Normal|Scenario kWh|Difference',d.scenarios.map(x=>[x.name,x.id,x.month,x.mode,x.mode==='Weekend'?x.level:x.mode==='Heatwave'?x.delta+'°C':'—',num(x.base),num(x.value),num(x.difference)])))
+ if(page==='Scenarios')body=box('Compare with normal demand',form('scenario',field('Scenario name','name')+target+select('Scenario','mode',['Normal','Heatwave','Weekend'],'Heatwave')+field('Heatwave +°C','delta','range','min="0" max="10" step=".1" value="3"')+select('Weekend visitors','level',['Normal','Busy','Crowded']),'Save scenario')+'<p>Heatwaves use the temperature increase. Weekend assumptions are +0%, +10% or +25% for the month.</p>')+box('Saved comparisons · kWh',table('Name|Record|Month|Scenario|Change|Normal|Scenario kWh|Difference',d.scenarios.map(x=>[x.name,x.id,x.month,x.mode,x.mode==='Weekend'?x.level:x.mode==='Heatwave'?x.delta+'°C':'—',num(x.base),num(x.value),num(x.difference)])))
+ if(page==='Weather')body=box('Temperature profile · °C','<div style="max-width:540px;margin:auto">'+spark(targets.map(m=>d.weather[m].temp),'#d1882e')+'</div>'+'<div class="flex spread"><small>'+monthLabel(targets[0])+'</small><small>'+monthLabel(targets.at(-1))+'</small></div>')+body
+ if(page==='Accuracy'&&d.results.length)body=box('Evaluation · kWh','<p>Teal · Actual &nbsp; Lime · Predicted</p>'+chart(d.results))+body
+ if(page==='Forecast'&&d.forecasts.some(x=>x.id===id))body+=box('Actual vs. forecast · kWh','<p>Teal · Actual &nbsp; Lime · Forecast</p>'+chart(d.forecasts.filter(x=>x.id===id).sort((a,b)=>a.month.localeCompare(b.month)).slice(-12).map(x=>({...x,kwh:d.readings.find(r=>r.id===id&&r.month===x.month)?.kwh}))))
+ if(page==='Recommendations')body=box('Savings planner','<label>Reduction target · 0–40%<input class="slider" id="goal" type="range" min="0" max="40" value="10" oninput="savingPlan()"></label><div id="saving" aria-live="polite"></div><small>Illustrative savings based on consumption in your selected period.</small>')+body
  m.innerHTML+=body
+ if(page==='Recommendations')savingPlan()
+ if(page==='Scenarios'){
+ const f=$('form[data-a="scenario"]')
+ f.parentNode.insertAdjacentHTML('afterend','<section class="forecastPreview" aria-live="polite"></section>')
+ if(d.scenarios[0]?.id===id&&d.scenarios[0]?.month&&!focusMonth){
+ const prev=d.scenarios[0]
+ for(const key of ['delta','level','mode','month'])f.elements[key].value=prev[key]
+ }
+ f.oninput=scenarioPreview;scenarioPreview()
+ }
 }
 function download(){
  const csv=report.map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download=id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-onhashchange=()=>{if(d){$('#msg').textContent='';render()}}
+onhashchange=()=>{scrollTo(0,0);if(d){$('#msg').textContent='';render()}}
 run()
 </script></html>
