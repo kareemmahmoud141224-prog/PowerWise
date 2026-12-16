@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PowerWise | New Alamein</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#153b33;font:15px/1.5 system-ui}header{background:#093c33;color:white;padding:18px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}strong{font-size:23px;letter-spacing:-1px}strong:before{content:'ϟ';color:#c4f574;font:bold 30px Georgia;margin-right:8px}main,nav{width:min(1150px,92%);margin:auto}main{padding:28px 0}nav{display:flex;overflow:auto;gap:22px}a{color:#176551;font-weight:600}nav a{padding:15px 0;text-decoration:none;white-space:nowrap;color:#526861}nav a.active{border-bottom:3px solid #087957;color:#087957}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.5px;margin:0 0 16px}h2{font-size:19px;margin:0 0 14px}p,small,label{color:#516862}label{display:grid;gap:5px;font-size:14px}input,select,button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #cedbd6;background:white;color:inherit;max-width:100%}button{background:#09664f;color:white;cursor:pointer;font-weight:600;border:0}button:hover{background:#084539}header button,.lime{background:#cff58a;color:#123e36}header button:hover,.lime:hover{background:#acf25d}section{background:white;border:1px solid #e0e8e4;border-radius:15px;padding:22px;margin:0 0 18px;overflow:auto;min-width:0}.row,form{display:flex;gap:14px;align-items:end;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}.metric{font-size:28px;font-weight:650;display:block;margin-top:6px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}td,th{padding:12px;border-bottom:1px solid #e5ede8}th{font-size:13px;color:#536b64;background:#f5f8f6}aside{background:#0b493d;color:white;padding:clamp(25px,5vw,60px);border-radius:18px}aside p{color:#d0ece0}aside h1{font-size:clamp(36px,5vw,58px);line-height:1.08}svg{width:100%;display:block}.login{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin:5vh 0}.login section{padding:32px;margin:0}.login form{display:grid;align-items:stretch}#msg:not(:empty){padding:12px 5%;background:#fff0d3;color:#803800}.right{margin-left:auto}b{color:#087657}pre{white-space:pre-wrap}details{margin:12px 0}summary{cursor:pointer} @media(max-width:740px){.login{grid-template-columns:1fr;margin:0}.login svg{display:none}section{padding:15px}header{gap:10px}nav{gap:14px}label,select{max-width:100%}}
+</style><header><strong>PowerWise</strong><span id="tag"></span><span class="right" id="account"></span></header><nav></nav><div id="msg" role="status"></div><main>Loading…</main>
+<script>
+const $=s=>document.querySelector(s),proto=location.pathname.startsWith('/prototype'),pages={manager:['Dashboard','Forecast','Trends','Alerts','Recommendations','Reports','Database'],analyst:['Imports','Weather','Accuracy','Scenarios','Database'],admin:['Users','Database']}
+let d,id='',from='',to='',page=''
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2})
+const box=(title,body)=>'<section><h2>'+title+'</h2>'+body+'</section>'
+const grid=(...items)=>'<div class="grid">'+items.join('')+'</div>'
+const metric=(label,value)=>box('','<small>'+label+'</small><span class="metric">'+value+'</span>')
+const table=(heads,rows)=>rows.length?'<table><tr>'+heads.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>':'<p>No records yet.</p>'
+const select=(label,name,options,selected='')=>'<label>'+label+'<select name="'+name+'">'+options.map(v=>'<option '+(v===selected?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>'
+const field=(label,name,type='text',attrs='')=>'<label>'+label+'<input required type="'+type+'" name="'+name+'" '+attrs+'></label>'
+const form=(action,fields,title)=>'<form data-a="'+action+'">'+fields+'<button>'+title+'</button></form>'
+function chart(rows){
+ const peak=Math.max(1,...rows.flatMap(x=>[x.kwh,x.pred||0])),w=660/Math.max(1,rows.length)
+ return '<svg viewBox="0 0 720 252" role="img" aria-label="Monthly kWh">'+[0,.5,1].map(t=>'<path stroke="#a9bdb6" opacity=".35" d="M45 '+(215-t*185)+'h660"/><text x="0" y="'+(219-t*185)+'" font-size="12" fill="currentColor">'+Intl.NumberFormat('en',{notation:'compact'}).format(t*peak)+'</text>').join('')+rows.map((r,i)=>[r.kwh,r.pred].map((v,j)=>v==null?'':'<rect rx="3" x="'+(50+i*w+j*w*.38)+'" y="'+(215-v/peak*185)+'" width="'+w*.34+'" height="'+v/peak*185+'" fill="'+(j?'#b0d855':'#24a882')+'"><title>'+r.month+' · '+num(v)+' kWh</title></rect>').join('')+'<text x="'+(50+i*w)+'" y="238" fill="currentColor" font-size="12">'+r.month.slice(-2)+'</text>').join('')+'</svg>'
+}
+async function run(action='read',data={}){
+ $('#msg').textContent=''
+ try{
+ const r=await fetch((proto?'/prototype':'')+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,from,to,...data,action})})
+ const v=await r.json()
+ if(!r.ok)throw Error(v.error)
+ d=v
+ if(['logout','login','import'].includes(action)){id=from=to=''}
+ if(action==='logout')history.replaceState(null,'',location.pathname)
+ render()
+ if(!['login','logout','read'].includes(action))$('#msg').textContent=action==='import'?d.imports[0].accepted+' accepted · '+d.imports[0].rejected+' rejected':'Saved to database'
+ }catch(e){$('#msg').textContent=e.message}
+}
+document.onsubmit=async e=>{
+ e.preventDefault()
+ const f=e.target,b=Object.fromEntries(new FormData(f)),a=f.dataset.a
+ if(a==='filter'){if(b.from>b.to){$('#msg').textContent='Check date range';return}id=b.id;from=b.from;to=b.to;return run()}
+ if(a==='import'){b.csv=await b.file.text();b.file=b.file.name;b.replace=b.replace==='yes'}
+ if(a==='disable')delete b.password
+ run(a,b)
+}
+function login(role){run('login',{email:role+'@powerwise.test',password:'Power2025'})}
+function render(){
+ $('#tag').textContent=proto?'Interactive prototype':'New Alamein'
+ const m=$('main'),nav=$('nav')
+ nav.innerHTML=$('#account').innerHTML=''
+ if(!d.role){
+ m.innerHTML='<div class="login"><aside><p>ENERGY MONITORING &nbsp; / &nbsp; NEW ALAMEIN</p><h1>Electricity use, month by month</h1><p>Compare demand across sites and test how heat affects consumption.</p>'+chart([42,48,52,64,75,83,98,96,76,68,57,45].map((kwh,i)=>({month:String(i+1).padStart(2,'0'),kwh,pred:i>8?kwh+6:null})))+'<small style="color:white">Illustrative monthly profile · Jan – Dec</small></aside>'+box('Sign in',form('login',field('Email','email','email')+field('Password','password','password'),'Sign in')+'<p>Explore a demo role</p><div class="row">'+['manager','analyst','admin'].map(r=>'<button onclick="login(\''+r+'\')">'+r[0].toUpperCase()+r.slice(1)+'</button>').join('')+'</div><p>This browser has its own workspace. Use sample data only on the hosted demo.</p><a href="'+(proto?'/':'/prototype')+'">'+(proto?'Open application':'Explore prototype')+'</a>')+'</div>';return}
+ const list=pages[d.role]
+ page=list.includes(location.hash.slice(1))?location.hash.slice(1):list[0]
+ $('#account').innerHTML=d.role+' &nbsp; <button onclick="run(\'logout\')">Sign out</button>'
+ nav.innerHTML=list.map(p=>'<a class="'+(p===page?'active':'')+'" href="#'+p+'">'+p+'</a>').join('')
+ m.innerHTML='<h1>'+page+'</h1>'
+ if(page==='Database'){m.innerHTML+=box('SQLite · workspaces','<p>Saved values for this browser, read back from the database.</p><pre>'+esc(JSON.stringify(d.saved,null,2))+'</pre><button onclick="run()">Refresh database</button>');return}
+ const role=select('Role','role',['manager','analyst','admin'])
+ if(page==='Users'){
+ m.innerHTML+=box('Create account',form('create',field('Email','email','email')+field('Password','password','password','minlength="8"')+role,'Create'))+box('Workspace accounts',d.users.map(u=>'<p>'+esc(u.email)+' · '+(u.disabled?'Disabled':'Active')+'</p>'+form('role','<input type="hidden" name="email" value="'+esc(u.email)+'">'+select('Role','role',['manager','analyst','admin'],u.role)+'<button type="button" onclick="this.form.dataset.a=\'disable\';this.form.requestSubmit()">'+(u.disabled?'Enable':'Disable')+'</button>','Save role')).join('')||'No custom accounts yet.');return}
+ const ids=d.summary.map(x=>x.id).sort(),months=d.months,targets=Object.keys(d.weather).sort()
+ id=id||ids[0];from=from||months[0];to=to||months.at(-1)
+ const site=d.summary.find(x=>x.id===id),rows=d.readings.filter(r=>r.id===id&&r.month>=from&&r.month<=to).sort((a,b)=>a.month.localeCompare(b.month)).map(r=>({...r,pred:d.forecasts.find(f=>f.id===id&&f.month===r.month)?.pred}))
+ const target=select('Target month','month',targets,targets.at(-3)),filters=form('filter',select('Record','id',ids,id)+select('From','from',months,from)+select('To','to',months,to),'Apply')
+ m.innerHTML+='<p>Electricity · '+(d.sample?'Sample':'Imported')+' &nbsp; / &nbsp; Weather · '+(d.weatherDemo?'Sample':'Imported')+'</p>'
+ if(!['Imports','Weather','Alerts'].includes(page))m.innerHTML+=box(esc(site.site),filters)
+ let body=''
+ if(page==='Dashboard')body=grid(metric('Period total · all records (kWh)',num(d.summary.reduce((s,x)=>s+x.total,0))),metric('Selected record (kWh)',num(site.total)),metric('Open alerts · all months',d.alerts.length))+box('Monthly consumption · '+id,chart(rows.slice(-12))+'<small>🟢 Actual &nbsp; 🟡 Forecast · kWh · latest 12 selected months</small>')+box('Top five records by period total',table('ID|Site|kWh',d.summary.filter(x=>x.count).slice(0,5).map(x=>[x.id,x.site,num(x.total)])))
+ if(page==='Forecast')body=box('Monthly forecast',form('forecast',target+select('Months','horizon',[1,2,3]),'Generate')+'<p>Requires four earlier months and daily weather for each target. Historical dates replay past forecasts using observed weather.</p>')+box('Saved forecasts · '+id,table('Month|Forecast (kWh)',d.forecasts.filter(x=>x.id===id).map(x=>[x.month,num(x.pred)])))
+ if(page==='Trends')body=box('Monthly trend · kWh',chart(rows.slice(-12)))+box('Historical monthly mean · '+num(site.mean)+' kWh',table('Month|kWh|Difference from mean|Above limit',rows.map(r=>[r.month,num(r.kwh),num(r.kwh-site.mean),d.limits[id]==null?'Unset':r.kwh>d.limits[id]?'Yes':'No'])))
+ if(page==='Alerts')body=box('Set a monthly threshold',form('limit',select('Record','scope',[...ids,'ALL'],id)+field('Limit in kWh','limit','number','min=".01" step=".01"'),'Save limit')+'<p>ALL sums saved forecasts for each month. Alerts appear only above the limit.</p>'+table('Record|Limit (kWh)',Object.entries(d.limits)))+box('Forecast alerts',d.alerts.map(x=>'<details><summary>'+x.id+' · '+x.month+'</summary>Forecast '+num(x.pred)+' kWh · Limit '+num(x.limit)+' kWh · Excess '+num(x.pred-x.limit)+' kWh</details>').join('')||'No alerts')
+ if(page==='Recommendations')body=box('Energy review · '+id,rows.filter(x=>x.kwh>site.mean).map(x=>'<p>'+x.month+' · '+num(x.kwh-site.mean)+' kWh above average. '+(d.weather[x.month]?.temp>25?'Review cooling schedules during hot hours.':'Check lighting and equipment outside opening hours.')+'</p>').join('')+(d.reviewed.includes(id)?'<b>Reviewed</b>':form('review','','Mark reviewed')))
+ if(page==='Reports'){
+ window.report=[['ID','Site','Month','Year','kWh','kWh/day','Temperature C','Humidity %','Rain mm','Forecast kWh','Alert'],...rows.map(x=>[id,x.site,x.month.slice(5),x.month.slice(0,4),x.kwh,+(x.kwh/new Date(Date.UTC(+x.month.slice(0,4),+x.month.slice(5),0)).getUTCDate()).toFixed(2),d.weather[x.month]?.temp,d.weather[x.month]?.humidity,d.weather[x.month]?.rain,x.pred,x.pred==null||d.limits[id]==null?'N/A':x.pred>d.limits[id]?'Yes':'No'])]
+ body=box('Monthly report','<button onclick="download()">Download CSV</button>'+table(report[0].join('|'),report.slice(1)))}
+ if(page==='Imports'||page==='Weather'){
+ const power=page==='Imports'
+ body=box(power?'Electricity CSV · id,site,month,kwh':'Weather CSV · Open-Meteo or date,temp,humidity,rain',form('import','<input type="hidden" name="type" value="'+(power?'readings':'weather')+'">'+field('CSV file','file','file','accept=".csv"')+select('Replace current data?','replace',['no','yes'])+(power?field('Confirm kWh','confirm','checkbox'):''),'Import')+'<p>Importing valid rows clears previous forecasts, reviews and scenarios. Replacing electricity also resets limits.</p>')+box('Import history',d.imports.map(x=>'<details><summary>'+esc(x.file)+' · '+x.accepted+' accepted · '+x.rejected+' rejected · '+esc(x.at)+'</summary>'+x.errors.map(esc).join('<br>')+'</details>').join('')||'No uploads yet')+(power?box('Electricity records',table('ID|Site|Months|Total kWh',d.summary.map(x=>[x.id,x.site,x.count,num(x.total)]))):box('Monthly weather',table('Month|Days|Mean °C|Humidity %|Rain mm',targets.map(k=>[k,d.weather[k].n,d.weather[k].temp,d.weather[k].humidity,d.weather[k].rain]))))
+ }
+ if(page==='Accuracy')body=box('Mean absolute error · '+num(d.mae)+' kWh','<p>Up to three later months held out. The model fits earlier daily demand against temperature and uses observed test weather. Lower error is better.</p>'+table('Month|Actual kWh|Predicted kWh|Absolute error',d.results.map(r=>[r.month,num(r.kwh),num(r.pred),num(Math.abs(r.kwh-r.pred))])))
+ if(page==='Scenarios')body=box('Compare with normal demand',form('scenario',field('Scenario name','name')+target+select('Scenario','mode',['Normal','Heatwave','Weekend'])+field('Heatwave +°C','delta','number','min="0" max="10" step=".1" value="3"')+select('Weekend visitors','level',['Normal','Busy','Crowded']),'Save scenario')+'<p>Heatwaves use the temperature increase. Weekend assumptions are +0%, +10% or +25% for the month.</p>')+box('Saved comparisons · kWh',table('Name|Record|Month|Scenario|Change|Normal|Scenario kWh|Difference',d.scenarios.map(x=>[x.name,x.id,x.month,x.mode,x.mode==='Weekend'?x.level:x.mode==='Heatwave'?x.delta+'°C':'—',num(x.base),num(x.value),num(x.difference)])))
+ m.innerHTML+=body
+}
+function download(){
+ const csv=report.map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download=id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+onhashchange=()=>{if(d){$('#msg').textContent='';render()}}
+run()
+</script></html>

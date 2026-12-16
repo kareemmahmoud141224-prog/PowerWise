@@ -1,0 +1,10 @@
+{
+  "name": "powerwise",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node compile.mjs && node local.mjs",
+    "start": "node compile.mjs && node local.mjs",
+    "test": "node compile.mjs && node test.mjs && node api.mjs && node --test"
+  }
+}
