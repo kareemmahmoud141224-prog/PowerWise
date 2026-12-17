@@ -62,3 +62,7 @@ Run npm test with Node 24 from the repository root. The command builds the worke
 Historical weather requests go directly to Open-Meteo after you provide dates and coordinates. Availability depends on the network. Data source [Open-Meteo](https://open-meteo.com/). Import a weather CSV when offline.
 
 This course demo does not provide organization-wide identity, production tenant isolation or a verified municipal map. Browser-local workspaces with public demo roles must not be used for sensitive data. Arabic localization covers the primary views. Some technical labels and messages remain in English.
+
+
+## Hosting
+Use Node 24 and run npm run build. Only dist/ goes to the static host. Vercel forwards the two API routes to the existing PowerWise Worker and D1 database. Keep that service active. A new hostname starts a separate browser workspace. Check both / and /prototype after deployment. Use synthetic data only.

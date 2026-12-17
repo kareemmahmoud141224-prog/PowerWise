@@ -1,0 +1,1 @@
+{"buildCommand":"node compile.mjs","outputDirectory":"dist","rewrites":[{"source":"/prototype","destination":"/index.html"},{"source":"/city3d","destination":"/city.html"},{"source":"/api","destination":"https://powerwise-cse251.cometcaramel.chatgpt.site/api"},{"source":"/prototype/api","destination":"https://powerwise-cse251.cometcaramel.chatgpt.site/prototype/api"}]}

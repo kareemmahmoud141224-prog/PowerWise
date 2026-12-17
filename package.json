@@ -1,10 +1,1 @@
-{
-  "name": "powerwise",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "node compile.mjs && node local.mjs",
-    "start": "node compile.mjs && node local.mjs",
-    "test": "node compile.mjs && node test.mjs && node api.mjs && node --test"
-  }
-}
+{"name":"powerwise","private":true,"type":"module","engines":{"node":"24.x"},"scripts":{"dev":"node compile.mjs && node local.mjs","start":"node compile.mjs && node local.mjs","test":"node compile.mjs && node test.mjs && node api.mjs && node atlas-check.mjs && node --test","build":"node compile.mjs"}}

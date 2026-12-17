@@ -119,6 +119,8 @@ async function api(req,env,path){
  check(raw.length<950000,'File too large')
  const b=JSON.parse(raw),a=b.action,key=path==='/prototype/api'?'pwproto':'pwapp'
  const token=(req.headers.get('cookie')||'').match(new RegExp('(?:^|; *)'+key+'=([a-f0-9-]{36})'))?.[1]
+ const headers=sid=>({'cache-control':'no-store','set-cookie':key+'='+sid+'; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800'+(req.url.startsWith('https:')?'; Secure':'')})
+ if(!token&&a==='read')return Response.json({saved:null},{headers:headers(crypto.randomUUID())})
  const sql=q=>env.DB.prepare(q)
  await sql('CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, version INTEGER, data TEXT)').run()
  const row=token&&await sql('SELECT * FROM workspaces WHERE id=?').bind(key+token).first()
@@ -185,13 +187,14 @@ async function api(req,env,path){
    check(saved.meta.changes===1,'Refresh and retry',409)
   }else await sql('INSERT INTO workspaces VALUES (?,1,?)').bind(key+sid,data).run()
  }
- const saved=await sql('SELECT version,json_extract(data,\'$.limits\') AS limits,json_array_length(data,\'$.users\') AS accounts,json_array_length(data,\'$.readings\') AS readings,json_array_length(data,\'$.forecasts\') AS forecasts FROM workspaces WHERE id=?').bind(key+sid).first()
+   const saved={version:(row?.version||0)+Number(!row||a!=='read'),limits:JSON.stringify(db.limits),accounts:db.users.length,readings:db.readings.length,forecasts:db.forecasts.length}
  const {users,session,weather,audit,...rest}=db
  const out=role==='admin'?{audit,imports:db.imports.map(({file,at,accepted,rejected})=>({file,at,accepted,rejected})),users:users.map(({email,role,disabled})=>({email,role,disabled}))}:role?{...rest,...stats}:{}
- return Response.json({...out,role,saved:role?saved:null},{headers:{'cache-control':'no-store','set-cookie':key+'='+sid+'; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800'+(req.url.startsWith('https:')?'; Secure':'')}})
+ return Response.json({...out,role,saved:role?saved:null},{headers:headers(sid)})
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname
+ if(path==="/city3d")return new Response(city,{headers:{"content-type":"text/html;charset=utf-8"}})
  if(['/','/prototype','/prototype/'].includes(path))return new Response(html,{headers:{'content-type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff'}})
  if(!['/api','/prototype/api'].includes(path))return new Response('Not found',{status:404})
  try{return await api(req,env,path)}catch(e){if(!e.status)console.error(e.message);return Response.json({error:e.status?e.message:'Cannot process request'},{status:e.status||400})}

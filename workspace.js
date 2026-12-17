@@ -15,7 +15,7 @@ function command(){
  $('#query').focus()
 }
 function theme(){const on=document.documentElement.classList.toggle('night');localStorage.setItem('theme',on?'dark':'light')}
-document.documentElement.classList.toggle('night',localStorage.getItem('theme')==='dark')
+document.documentElement.classList.toggle('night',localStorage.getItem('theme')!=='light')
 function language(){ar=!ar;localStorage.setItem('locale',ar?'ar':'en');render()}
 function controls(){
  document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr'
@@ -36,13 +36,10 @@ function filtersDialog(){
  }
 }
 function overviewTools(sites,months,total,totals){
- const daily=total/months.reduce((n,m)=>n+new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),0)
- const delta=totals.at(-2)?(totals.at(-1)/totals.at(-2)-1)*100:null
  exportBook=[['ID','Site',...months],...sites.map(x=>[x.id,x.site,...x.vals])]
  visibleMonths=months
  localStorage.setItem(keyPrefix+'filters',JSON.stringify({chosen,first,last,chosenYear,sortBy}))
- const rank=[...sites].sort((a,b)=>b.total-a.total),top=rank[0]
- return `<section class="ribbon"><div class="flex spread"><div class="flex">${btn('Filters · '+sites.length,'filtersDialog()')}<small>${monthLabel(months[0])} – ${monthLabel(months.at(-1))}</small></div><div class="flex">${btn('CSV',"exportRows(exportBook,'PowerWise')")}${btn('Excel',"exportRows(exportBook,'PowerWise','xlsx')")}${btn(zoom?'− Zoom':'+ Zoom','zoom=!zoom;overview()')}</div></div><div class="insight">${icon('bolt')}<div><b>${esc(top.site)}</b> · ${total?num(100*top.total/total)+'%':'—'} of selected demand &nbsp; / &nbsp; ${unit(daily)} kWh/day &nbsp; / &nbsp; ${delta==null?'—':(delta>0?'+':'')+num(delta)+'%'} latest vs previous month &nbsp; / &nbsp; ${d.alerts.length} alerts across workspace</div></div></section>`
+ return `<section class="ribbon"><div class="flex spread"><div class="flex">${btn('Filters · '+sites.length,'filtersDialog()')}<small>${monthLabel(months[0])} – ${monthLabel(months.at(-1))}</small></div><div class="flex">${btn('CSV',"exportRows(exportBook,'PowerWise')")}${btn('Excel',"exportRows(exportBook,'PowerWise','xlsx')")}${btn(zoom?'− Zoom':'+ Zoom','zoom=!zoom;overview()')}</div></div></section>`
 }
 function assistant(){
  modal('Ask PowerWise','<p>Rule-based answers · all records in this workspace</p><input id="ask" placeholder="Ask about consumption">'+btn('Ask','answer()')+'<div class="row">'+['Top 5','Peak month','Alerts','MAE','Save 15%','July vs August'].map(v=>btn(v,"$('#ask').value='"+v+"';answer()")).join('')+'</div><div id="reply"></div>')
@@ -94,7 +91,7 @@ function plot(rows){
 }
 function chartButtons(){
  for(const el of document.querySelectorAll('main section svg:not(.ico):not(.spark):not(.scene)')){
-  if(el.nextElementSibling?.classList.contains('chartBtns')||el.querySelector('.building'))continue
+  if(el.closest('.graphPW')||el.nextElementSibling?.classList.contains('chartBtns')||el.querySelector('.building'))continue
   const controls=document.createElement('div');controls.className='chartBtns flex'
   controls.innerHTML=btn('SVG','')+btn('⛶','')
   controls.firstChild.onclick=()=>{const clone=el.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.querySelectorAll('*').forEach(n=>{for(const a of n.getAttributeNames())if(a.startsWith('on'))n.removeAttribute(a)});saveBlob(new Blob([clone.outerHTML],{type:'image/svg+xml'}),'PowerWise.svg')}
@@ -138,4 +135,42 @@ function approveChange(message){
  modal('PowerWise','<p>'+esc(message)+'</p>'+btn(ar?'إلغاء':'Cancel',"dialog.close('no')")+' <button onclick="dialog.close(\'yes\')">'+(ar?'تأكيد':'Confirm')+'</button>')
  dialog.returnValue=''
  return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='yes'),{once:true}))
+}
+
+let dailyMode=false
+function demandPanel(sites,months,totals){
+ const text=(en,arabic)=>ar?arabic:en
+ const days=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate()
+ const prior=months.map(m=>(Number(m.slice(0,4))-1)+m.slice(4))
+ const history=new Map(d.readings.map(r=>[r.month+':'+r.id,r.kwh]))
+ const series=(dates,now)=>dates.map((m,j)=>{
+   const values=sites.map(s=>now?s.vals[j]:history.get(m+':'+s.id))
+   if(values.some(v=>v==null))return null
+   return (now?totals[j]:values.reduce((a,b)=>a+b,0))/(dailyMode?days(m):1)
+ })
+ const curr=series(months,true),prev=series(prior,false),has=prev.some(v=>v!=null)
+ const idx=months.indexOf(focusMonth),v=curr[idx],u=dailyMode?'kWh/d':'kWh'
+ const previousMonth=new Date(Date.UTC(+focusMonth.slice(0,4),+focusMonth.slice(5)-2,1)).toISOString().slice(0,7)
+ const annual=prev[idx]!=null
+ const reference=annual?prior[idx]:previousMonth
+ const p=annual?prev[idx]:series([reference],false)[0]
+ const diff=v!=null&&p>0?(v/p-1)*100:null
+ const max=Math.max(...curr,...prev,1)*1.1,x=j=>(j+.5)*1000/months.length,y=a=>136-125*a/max
+ const line=(arr,color,old)=>arr.map((a,j)=>{
+  if(a==null)return ''
+  const b=arr[j-1],cx=x(j),cy=y(a)
+  return (b==null?'':(!old?'<path fill="url(#washPW)" d="M'+x(j-1)+' 136V'+y(b)+'L'+cx+' '+cy+'V136Z"/>':'')+'<path vector-effect="non-scaling-stroke" stroke="'+color+'" stroke-width="'+(old?1.7:2.6)+'" '+(old?'stroke-dasharray="5 5"':'')+' d="M'+x(j-1)+' '+y(b)+'L'+cx+' '+cy+'"/>')+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(j===idx?6:3.5)+'" fill="'+color+'"/>'
+ }).join('')
+ const shown=a=>a==null?'—':unit(a)
+ const weather=d.weather[focusMonth]?.temp
+ const action=d.role==='manager'?'Alerts':'Scenarios'
+ return `<div class="trendPanel board"><section class="historyPW"><div class="flex spread"><h2>${text('Consumption trend','اتجاه الاستهلاك')}</h2><div class="switch">${['Monthly','Daily average'].map((label,j)=>`<button class="${+dailyMode===j?'active':''}" onclick="dailyMode=${!!j};overview()">${j?text(label,'المتوسط اليومي'):text(label,'شهري')}</button>`).join('')}</div></div>
+ <div class="keyPW"><span>● ${chosenYear} · ${u}</span> ${has?'<span>┄ '+(+chosenYear-1)+'</span>':''}<small>${text('Select a month','اختر شهرًا')}</small></div>
+ <div class="graphPW" dir="ltr"><svg class="pwSeries" viewBox="0 0 1000 145" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="washPW" gradientUnits="userSpaceOnUse" x2="0" y2="136"><stop stop-color="#29d9b3" stop-opacity=".32"/><stop offset="1" stop-color="#29d9b3" stop-opacity=".015"/></linearGradient></defs>${[11,42,73,104,136].map(h=>'<path stroke="var(--line)" d="M0 '+h+'H1000"/>').join('')}${line(curr,'var(--trace)',false)}${line(prev,'#de9c42',true)}</svg>
+ ${months.map((m,j)=>`<button aria-pressed="${j===idx}" title="${monthLabel(m)} · ${shown(curr[j])} ${u} / ${monthLabel(prior[j])} · ${shown(prev[j])} ${u}" onclick="pick(id,'${m}')">${monthLabel(m).slice(0,3)}</button>`).join('')}</div>
+ ${curr.includes(null)?'<small>'+text('Gaps indicate incomplete site coverage.','الفجوات تعني نقص قراءات بعض المواقع.')+'</small>':''}</section>
+ <section class="monthPW"><div class="flex spread"><b>${monthLabel(focusMonth)}</b><small>${weather==null?'':num(weather)+' °C'}</small></div><div class="amount">${shown(v)} <span>${u}</span></div>
+ <div class="${diff>0?'warm':'ocean'}">${diff==null?text('No comparable baseline','لا تتوفر بيانات كافية للمقارنة'):(diff>0?'+':'')+num(diff)+'% '+(annual?text('year over year','مقارنة بالعام السابق'):text('vs previous month','مقارنة بالشهر السابق'))}</div>
+ <div class="kv">${monthLabel(reference)}<b>${shown(p)} ${u}</b></div>
+ <a href="#${action}">${action==='Alerts'?text('Workspace alerts','تنبيهات مساحة العمل')+' ('+d.alerts.length+')':text('Simulate a scenario','محاكاة سيناريو')} ↗</a></section></div>`
 }

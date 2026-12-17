@@ -10,3 +10,73 @@
 [dir=rtl] .shell nav:before{content:'مساحة العمل';letter-spacing:0}
 .sim{display:grid;grid-template-columns:1fr minmax(230px,42%);gap:22px;align-items:center}.sim .scene{max-height:215px}.chartBtns [aria-pressed=false]{opacity:.55;text-decoration:line-through}.preview:empty{margin:0}
 @media(max-width:720px){.sim{grid-template-columns:1fr}.access .role{padding:11px}}
+
+/* New Alamein at night */
+.access aside{isolation:isolate;position:relative;background:radial-gradient(ellipse at 52% 69%,#10525c 0,transparent 56%),linear-gradient(152deg,#061421,#082938)}
+.access aside:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#96f6e855 1px,transparent 1.3px);background-size:19px 19px;mask-image:linear-gradient(130deg,transparent 25%,black 70%,transparent)}
+.access aside>svg{filter:drop-shadow(0 16px 16px #03152277)}
+.current{animation:transmit 4s linear infinite}
+.current:nth-child(2){animation-duration:6s;animation-direction:reverse}
+@keyframes transmit{to{stroke-dashoffset:-290}}
+.access aside h1 span{background:linear-gradient(110deg,#d8ff82,#65ecd0);background-clip:text;color:transparent}
+.access aside p{color:#c1dfdf;line-height:1.55}
+.access footer{letter-spacing:.14em;font-size:10px}
+.access .role,.heat .square,.rank{transition:transform .16s,box-shadow .16s,border-color .16s}
+.access .role:hover,.access .role:focus-visible{transform:translateY(-2px);border-color:#109982;box-shadow:0 5px 16px #0085711c}
+.stat:first-child{background:radial-gradient(ellipse at bottom right,#117573,transparent 74%),#092f3d}
+.pulse{display:flex;gap:4px;overflow:auto;padding:4px;margin:-5px 0 12px}
+.pulse button{flex:1;min-width:38px;height:56px;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px;color:var(--ink);background:transparent;font-size:11px;padding:4px;border-radius:8px}
+.pulse i{width:75%;max-width:78px;background:#3caa9980;border-radius:4px 4px 1px 1px;transition:background .18s}
+.pulse button:hover i{background:#13a18d}
+.pulse button[aria-pressed=true]{color:white;background:#073944}
+.pulse button[aria-pressed=true] i{background:#c6f777}
+.heat .square:hover{transform:scale(1.08)}
+.spot{background:linear-gradient(155deg,#1ac7a00d,transparent 78%),var(--paper)}
+@media(prefers-reduced-motion:no-preference){
+.intro,.guest article,.spot .amount{animation:arrive .38s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+}
+@media(prefers-reduced-motion:reduce){.current,.access aside>svg,.flow{animation:none!important}}
+@media print{.pulse{display:none}}
+
+#atlas5{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#071923;z-index:5}
+.guest #actions{display:none}
+#login5{display:none;width:min(475px,95vw);min-height:0;margin:auto;padding:0;max-height:94dvh;overflow:auto;border-radius:22px}
+#login5[open]{display:block}#login5 article{padding:22px 0}#login5 h1{margin:8px 0 20px;max-width:100%}.back5{position:absolute;right:12px;top:12px;font-size:19px}
+#login5::backdrop{background:#00111dad;backdrop-filter:blur(7px)}
+@media screen{
+html.night{--bg:#071520;--paper:#0e2331;--line:#233d4b;--sub:#aac2cc;--ink:#eff9fb;--green:#61e5ca}
+.shell{--trace:#058470;--lime:#c2fc72;background:var(--bg)}
+.night .shell{--trace:#60ebcf}
+.shell header,.shell nav{background:#091b27}
+.shell #account{background:#122c3b}
+.shell nav a.active,.night .shell .switch button.active{background:var(--lime);color:#102919}
+.shell nav a:not(.active):hover{background:#163744}
+.shell main{width:min(1460px,94%);padding-top:20px}
+.shell section{border-radius:17px}
+.shell .bar h1{font-size:clamp(26px,2.2vw,35px);margin:3px 0 0}
+.shell .caption{font-size:11px;letter-spacing:1.25px}
+[dir=rtl] .shell :is(h1,.caption,.amount){letter-spacing:0}
+.shell .stat:first-child{background:linear-gradient(115deg,#104644,#0c333c);border-color:#22605b}
+.shell .stat{padding:17px 20px;min-height:130px}
+.shell .stat .tilehead svg{color:var(--trace)}
+.shell .stat:first-child .tilehead svg{color:var(--lime)}
+.shell .stat small{display:block;max-width:63%;overflow-wrap:anywhere}
+.shell .stat svg.spark{width:29%}
+.shell .ribbon{margin:0 0 14px;padding:0;background:none;border:0;box-shadow:none}
+.shell .ribbon button,.shell #actions button{font-size:13px;padding:7px 12px}
+.night .shell :is(#actions,.ribbon) button{background:#132e3d;border:1px solid var(--line);color:var(--ink)}
+.night .shell :is(#actions,.ribbon) button:hover{border-color:var(--trace)}
+.night .shell .switch{background:#071a26}
+.night .shell .switch button:not(.active){background:transparent;color:#bfd4df}
+.shell .board>section{min-width:0}
+[dir=rtl] .shell nav:before{content:"مساحة العمل";letter-spacing:0}
+}
+.historyPW h2{margin:0}.keyPW{display:flex;gap:16px;align-items:center;margin:10px 0;font-size:13px;color:var(--trace);font-weight:650}.keyPW span+span{color:#c58120}.keyPW small{margin-inline-start:auto;color:var(--sub)}
+.graphPW{position:relative;height:168px;display:flex}.graphPW svg{position:absolute;width:100%;height:142px;pointer-events:none}
+.shell .graphPW button{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:flex-end;justify-content:center;background:transparent;color:var(--sub);border:0;padding:0 0 3px;font-size:12px}
+.shell .graphPW button:is(:hover,[aria-pressed=true]){background:#30d4b41a;color:var(--trace);font-weight:bold}
+.monthPW{display:flex;flex-direction:column;justify-content:space-between;gap:9px;background:linear-gradient(140deg,#21aa9310,transparent),var(--paper)}
+.monthPW .amount{font-size:clamp(23px,2vw,34px);font-weight:650;overflow-wrap:anywhere}.monthPW .amount span{font-size:13px;color:var(--sub)}
+.monthPW a{display:block;text-decoration:none;padding:10px 12px;background:#17b59517;text-align:center;border-radius:9px}
+@media(max-width:650px){.shell .graphPW button{font-size:10px}.shell .stat{padding:12px;min-height:100px}.shell .stat small{max-width:100%}.shell .stat svg.spark{display:none}.shell .historyPW{padding:12px}.shell .ribbon .flex{gap:6px}.shell .graphPW{height:145px}.graphPW svg{height:120px}.keyPW{gap:9px}}
