@@ -2,7 +2,7 @@
 
 Smart Energy Consumption and Forecasting System — CSE251
 
-[Live application](https://powerwise-cse251.cometcaramel.chatgpt.site/) · [Interactive prototype](https://powerwise-cse251.cometcaramel.chatgpt.site/prototype)
+[Live application](https://powerwise-cse251.vercel.app/) · [Interactive prototype](https://powerwise-cse251.vercel.app/prototype)
 New Alamein electricity monitoring and monthly demand forecasting for CSE251.
 
 ## Team
